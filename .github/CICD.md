@@ -134,7 +134,10 @@ failing until it is done. So the pipeline is green in the meantime.
 1. **Create the blueprint.** Sign in at [dashboard.render.com](https://dashboard.render.com)
    with the GitHub account that can see `BUMETCS673/CS673OLF26P2`, then
    **New → Blueprint** and pick the repo. It reads `render.yaml` at the root and proposes
-   `cadence-db`, `cadence-valkey` and `cadence-backend`, all on the free tier.
+   `cadence-valkey` and `cadence-backend`, both on the free tier. Postgres lives on Neon,
+   so before the first deploy, create a free Neon project (Postgres 18, region AWS
+   US East 2 Ohio), copy its **direct** connection string (the host without `-pooler`),
+   and set it as `DATABASE_URL` on `cadence-backend`'s **Environment** tab.
 
 2. **Copy the deploy hook.** On `cadence-backend`: **Settings → Deploy Hook → Copy**. It's a
    URL containing a secret key, so treat it like a password.
@@ -176,7 +179,8 @@ Doing it twice, with separate Render services for a staging environment deployed
 - Free web services **sleep after 15 minutes idle**. The first request to a cold
   deployment takes ~30 seconds. That is why CD's health poll allows 10 minutes before
   giving up — it is not a hung deploy.
-- Free Postgres instances **expire after 30 days**.
+- Neon's free plan suspends an idle database after 5 minutes. The first query after that
+  waits a moment while it resumes.
 - Migrations run automatically: the backend image's start command (the `prod` stage's `CMD`) runs
   `flask db upgrade` before starting gunicorn. This is safe only with a single instance. A failed migration means gunicorn
   never starts, so the health check fails and the old version keeps serving. Every wake
