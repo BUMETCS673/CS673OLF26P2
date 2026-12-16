@@ -256,6 +256,25 @@ jobs:
           path: code/frontend/dist
           retention-days: 7
 
+  api:
+    name: API lint, typecheck, test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: code/api
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      # No lockfile yet, so this resolves the newest versions package.json allows
+      - run: npm install
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
   docker:
     name: Docker images and stack smoke test
     runs-on: ubuntu-latest
@@ -344,6 +363,7 @@ jobs:
       - backend-test-postgres
       - migrations
       - frontend
+      - api
       - docker
     if: always()
     steps:
@@ -355,5 +375,6 @@ jobs:
           echo "backend-test-postgres: ${{ needs.backend-test-postgres.result }}"
           echo "migrations:            ${{ needs.migrations.result }}"
           echo "frontend:              ${{ needs.frontend.result }}"
+          echo "api:                   ${{ needs.api.result }}"
           echo "docker:                ${{ needs.docker.result }}"
           [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = "false" ]
