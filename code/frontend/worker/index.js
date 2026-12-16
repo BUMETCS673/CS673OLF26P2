@@ -3,37 +3,27 @@
 // backend. The browser only ever sees this site, so there's no CORS to set up and the session
 // cookie is sent on every API call (decision D4).
 //
-// A sleeping backend answers with a 429 that the Worker turns into a 503 while GitHub's wake
-// workflow starts it.
+// A sleeping backend answers with a 429. The Worker returns a 503 and publishes a health
+// check to QStash, whose call starts the backend.
 
 // The backend's paths: the API, plus the MCP server's OAuth endpoints and discovery files,
 // which the SDK serves at fixed root paths
 const PROXIED = /^\/(api\/|(authorize|token|register|revoke)$|\.well-known\/oauth-[a-z-]+(\/.*)?$)/;
 
-const WAKE_WORKFLOW = 'wake.yml';
-const WAKE_REF = 'develop'; // the default branch, where workflow_dispatch reads the workflow
+const QSTASH_URL = 'https://qstash-us-east-1.upstash.io'; // the region the token belongs to
 const WAKE_COOLDOWN_MS = 2 * 60_000;
 
 // Per isolate since the Cache API does nothing on workers.dev
-// wake.yml's concurrency group drops the extra runs from other isolates
 let wakeStartedAt = 0;
 
 async function startWake(env) {
   let status;
   try {
-    const response = await fetch(
-      `https://api.github.com/repos/${env.GITHUB_REPO}/actions/workflows/${WAKE_WORKFLOW}/dispatches`,
-      {
-        method: 'POST',
-        headers: {
-          Accept: 'application/vnd.github+json',
-          Authorization: `Bearer ${env.GITHUB_WAKE_TOKEN}`,
-          'User-Agent': 'cadence-worker', // GitHub's API rejects requests without one
-          'X-GitHub-Api-Version': '2022-11-28',
-        },
-        body: JSON.stringify({ ref: WAKE_REF }),
-      },
-    );
+    // QStash sends the GET and retries it if the backend doesn't answer
+    const response = await fetch(`${QSTASH_URL}/v2/publish/${env.API_ORIGIN}/api/health`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.QSTASH_TOKEN}`, 'Upstash-Method': 'GET' },
+    });
     if (response.ok) {
       return;
     }
@@ -42,7 +32,7 @@ async function startWake(env) {
     status = error.name;
   }
   wakeStartedAt = 0; // the next request tries again
-  console.error(`wake dispatch failed with ${status}`);
+  console.error(`wake publish failed with ${status}`);
 }
 
 export default {
@@ -73,10 +63,10 @@ export default {
     // OAuth's authorize step has to send the browser itself on to the client's redirect URI
     const response = await fetch(forwarded, { redirect: 'manual' });
 
-    // Step 4: start the wake workflow when Render says the backend is asleep
+    // Step 4: publish a wake when Render says the backend is asleep
     // a plain text 503 is what the frontend retries
     if (response.status === 429 && response.headers.get('x-render-routing')?.startsWith('hibernate')) {
-      if (env.GITHUB_WAKE_TOKEN && Date.now() - wakeStartedAt > WAKE_COOLDOWN_MS) {
+      if (env.QSTASH_TOKEN &&Date.now() - wakeStartedAt > WAKE_COOLDOWN_MS) {
         wakeStartedAt = Date.now();
         ctx.waitUntil(startWake(env)); // runs after the response is sent
       }
