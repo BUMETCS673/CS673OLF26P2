@@ -203,9 +203,9 @@ this is done, CD skips the Worker deploy with a warning.
 
 4. **Copy the account ID.** It's on the right of the **Workers & Pages** overview page.
 
-5. **Create a GitHub token for waking the backend.** **Settings → Developer settings →
-   Fine-grained tokens → Generate new token**, limited to this repo with only
-   **Actions: Read and write**. The Worker uses it to start `wake.yml`.
+5. **Copy a QStash token for waking the backend.** Sign up at
+   [console.upstash.com](https://console.upstash.com), open **QStash**, and copy
+   `QSTASH_TOKEN`. The Worker uses it to publish a health check that starts a sleeping backend.
 
 6. **Add them to the `production` GitHub Environment.** Repo **Settings → Environments →
    production**. Add four secrets:
@@ -215,7 +215,7 @@ this is done, CD skips the Worker deploy with a warning.
    | `CLOUDFLARE_API_TOKEN` | the token from step 3 |
    | `CLOUDFLARE_ACCOUNT_ID` | the account ID from step 4 |
    | `API_ORIGIN` | the backend's public address, from `cadence-backend`'s service page |
-   | `WAKE_TOKEN` | the token from step 5, set on the Worker as `GITHUB_WAKE_TOKEN` |
+   | `QSTASH_TOKEN` | the token from step 5 |
 
    `API_ORIGIN` is only `https://` and the host, with no path. It's a secret so the public
    Actions logs mask it.

@@ -113,11 +113,11 @@ test("the backend's response is returned as is, so a stream isn't buffered", asy
   assert.equal(response, backendResponse);
 });
 
-// A sleeping backend's answer, with GitHub's dispatch endpoint stubbed alongside it
-function stubSleepingBackend(dispatchStatus = 204) {
+// A sleeping backend's answer, with QStash's publish endpoint stubbed alongside it
+function stubSleepingBackend(dispatchStatus = 201) {
   const dispatches = [];
   vi.stubGlobal('fetch', async (request, options) => {
-    if (String(request).startsWith('https://api.github.com/')) {
+    if (String(request).startsWith('https://qstash-us-east-1.upstash.io/')) {
       dispatches.push({ url: String(request), options });
       return new Response(null, { status: dispatchStatus });
     }
@@ -142,10 +142,10 @@ function nextClock() {
 
 function wakeEnv() {
   const { env } = makeEnv();
-  return { ...env, GITHUB_REPO: 'owner/repo', GITHUB_WAKE_TOKEN: 'token' };
+  return { ...env, QSTASH_TOKEN: 'token' };
 }
 
-test('a sleeping backend starts the wake workflow and the browser gets a plain text 503', async () => {
+test('a sleeping backend publishes a wake and the browser gets a plain text 503', async () => {
   nextClock();
   const dispatches = stubSleepingBackend();
   const { ctx, pending } = makeCtx();
@@ -155,9 +155,9 @@ test('a sleeping backend starts the wake workflow and the browser gets a plain t
   assert.equal(response.status, 503);
   assert.equal(response.headers.get('Content-Type'), 'text/plain');
   assert.equal(dispatches.length, 1);
-  assert.equal(dispatches[0].url, 'https://api.github.com/repos/owner/repo/actions/workflows/wake.yml/dispatches');
+  assert.equal(dispatches[0].url, `https://qstash-us-east-1.upstash.io/v2/publish/${BACKEND}/api/health`);
   assert.equal(dispatches[0].options.headers.Authorization, 'Bearer token');
-  assert.deepEqual(JSON.parse(dispatches[0].options.body), { ref: 'develop' });
+  assert.equal(dispatches[0].options.headers['Upstash-Method'], 'GET');
 });
 
 test('requests during the cooldown do not start another wake', async () => {
@@ -176,7 +176,7 @@ test('requests during the cooldown do not start another wake', async () => {
   assert.equal(dispatches.length, 2);
 });
 
-test('a failed dispatch lets the next request try again', async () => {
+test('a failed publish lets the next request try again', async () => {
   nextClock();
   vi.spyOn(console, 'error').mockImplementation(() => {});
   const dispatches = stubSleepingBackend(401);
@@ -189,7 +189,7 @@ test('a failed dispatch lets the next request try again', async () => {
   assert.equal(dispatches.length, 2);
 });
 
-test('without a GitHub token the browser still gets the 503 and nothing is dispatched', async () => {
+test('without a QStash token the browser still gets the 503 and nothing is published', async () => {
   nextClock();
   const dispatches = stubSleepingBackend();
   const { env } = makeEnv();
