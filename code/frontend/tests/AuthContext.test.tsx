@@ -1,16 +1,11 @@
 // @vitest-environment jsdom
 //
-// AuthProvider (WS3, Iteration 1): the session the whole app reads through useAuth().
+// AuthProvider: the session the whole app reads through useAuth().
 // The auth API is replaced with mocks, so these tests never touch fetch.
-//
-// AI Utilization: ~100% of this file's code
-// AI Tools Used: Claude Code (Claude Opus 5.5)
-// AI-Assisted Activities:
-//   Unit test creation
-// Human role: direction and review by Duc Anh Nguyen.
 
 import { afterEach, expect, test, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
+import { useEffect } from 'react';
 import { AuthProvider } from '../src/auth/AuthContext';
 import { useAuth } from '../src/auth/useAuth';
 import * as authApi from '../src/api/auth';
@@ -33,10 +28,14 @@ const apiError = (code: string, message = 'Something went wrong') => Object.assi
 
 /** Renders the provider, and hands back the latest value useAuth() returned. */
 function mountProvider() {
-  const latest = {} as ReturnType<typeof useAuth>; // Probe fills it in on its first render
+  const latest = {} as ReturnType<typeof useAuth>; // Probe fills it in after its first render
   function Probe() {
-    Object.assign(latest, useAuth());
-    return <p>{latest.loading ? 'checking' : latest.user ? `signed in as ${latest.user.email}` : 'signed out'}</p>;
+    const auth = useAuth();
+    // Copied after render, since the React Compiler assumes render doesn't change outside objects
+    useEffect(() => {
+      Object.assign(latest, auth);
+    });
+    return <p>{auth.loading ? 'checking' : auth.user ? `signed in as ${auth.user.email}` : 'signed out'}</p>;
   }
   render(<AuthProvider><Probe /></AuthProvider>);
   return latest;
