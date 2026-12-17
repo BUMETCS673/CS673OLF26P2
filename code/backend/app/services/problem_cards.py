@@ -289,7 +289,7 @@ class ProblemCardService:
             ):
                 # Command(resume=...) continues the graph from its interrupt() with these
                 await resume_review(checkpointer, review.thread_id, list(decisions))
-        except Exception as error:  # any failure here can't undo the committed deck
+        except Exception as error:  # any failure here can't undo the committed deck  # noqa: BLE001
             logger.warning("problem_cards outcome=resume_failed type=%s", type(error).__name__)
         await discard_threads(url, [review.thread_id])  # the run is over so free its checkpoints
         return DecisionsApplied(  # 200 with the completed review and the new cards

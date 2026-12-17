@@ -100,7 +100,7 @@ async def test_time_travel_only_moves_that_users_due_cards(
 
 
 async def test_time_travel_for_an_unknown_email_says_so(service):
-    with pytest.raises(NotFound, match="nobody@example.com"):
+    with pytest.raises(NotFound, match=r"nobody@example\.com"):
         await service.time_travel(1, "nobody@example.com")
 
 

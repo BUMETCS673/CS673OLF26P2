@@ -9,6 +9,7 @@ from ai_fakes import ScriptedChatModel, ScriptedModel
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage
 from langgraph.checkpoint.memory import InMemorySaver
+from pydantic import Field
 from sqlalchemy import delete, func, select
 
 from app.ai.checkpoints import discard_threads, open_checkpointer
@@ -65,7 +66,7 @@ class FailingChatModel(BaseChatModel):
 class RecordingChatModel(ScriptedChatModel):
     """Also keeps the messages of each call."""
 
-    seen: list = []
+    seen: list = Field(default_factory=list)
 
     def _generate(self, messages, stop=None, run_manager=None, **kwargs):
         self.seen.append(messages)

@@ -249,7 +249,7 @@ async def test_an_unknown_state_changes_nothing(me, make_deck, make_card):
         state="retired", due_at=None, interval_days=9, ease_factor=2500, step=0, lapses=0
     )
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="not a valid CardState"):
         card.schedule = bad
 
     assert (card.state, card.interval_days) == ("new", 0)

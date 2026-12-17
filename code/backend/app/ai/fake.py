@@ -94,7 +94,7 @@ class FakeEmbeddings(Embeddings):
 
     def _vector(self, text: str) -> list[float]:
         # its own generator keeps it deterministic with no global state
-        numbers = random.Random(text)
+        numbers = random.Random(text)  # fake vectors, not security  # noqa: S311
         return [numbers.random() for _ in range(EMBEDDING_DIMENSIONS)]  # the pgvector column size
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:

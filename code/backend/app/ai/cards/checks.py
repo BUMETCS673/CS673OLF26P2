@@ -10,7 +10,7 @@ from app.ai.schemas import CardDraft
 TEXT_MAX = 2000  # the same limit as a card's side
 
 # Whitespace and these marks come off both ends. Nothing else is removed.
-_END_MARKS = " .,;:!?¿¡…'\"‘’“”«»()[]{}"
+_END_MARKS = " .,;:!?¿¡…'\"\u2018\u2019\u201c\u201d«»()[]{}"
 _WHITESPACE = re.compile(r"\s+")  # compiled once
 
 

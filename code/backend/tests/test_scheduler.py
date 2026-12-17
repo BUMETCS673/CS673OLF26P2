@@ -195,12 +195,12 @@ def test_a_rating_can_be_passed_as_its_string():
 
 
 def test_an_unknown_rating_is_refused():
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="not a valid Rating"):
         answer_card(new_card(), "great", NOW)
 
 
 def test_an_unknown_state_is_refused():
     paused = CardSchedule("paused", None, 0, 2500, 0, 0)
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="not a valid CardState"):
         answer_card(paused, Rating.GOOD, NOW)

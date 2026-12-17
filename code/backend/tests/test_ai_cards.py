@@ -309,8 +309,8 @@ async def test_two_searches_in_one_turn_only_run_one():
 async def test_a_badly_shaped_reply_becomes_a_retryable_failure():
     bad = {"name": "CardBatch", "args": {"cards": "none"}, "id": "c", "type": "tool_call"}
 
+    model = _model(AIMessage(content="", tool_calls=[bad]))
     with pytest.raises(AIUnavailable):
-        model = _model(AIMessage(content="", tool_calls=[bad]))
         await write_with_search(model, "S", "B", _Retriever())
 
 

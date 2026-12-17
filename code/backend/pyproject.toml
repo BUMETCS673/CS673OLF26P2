@@ -16,6 +16,15 @@ select = [
     "UP",   # pyupgrade -- syntax that's obsolete on 3.12
     "C4",   # comprehension rewrites
     "SIM",  # obvious simplifications
+    "ASYNC",  # blocking calls inside async code
+    "BLE",  # broad except that neither logs nor re-raises
+    "S",    # bandit security checks
+    "T20",  # stray print calls
+    "ERA",  # commented-out code
+    "RUF",  # ruff's own bug checks
+    "PT",   # pytest style
+    "FAST", # FastAPI rules
+    "C90",  # McCabe complexity
 ]
 ignore = [
     "E501",  # line length -- the formatter owns this; flagging it twice is noise
@@ -24,7 +33,13 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 # Tests lean on fixtures and long descriptive asserts; neither is a smell there.
-"tests/*" = ["B011"]
+"tests/*" = ["B011", "S101", "S105", "S106"]  # pytest asserts, and fake test credentials
+# These command-line tools report their results by printing.
+"evals/*" = ["T201"]
+"scripts/*" = ["T201"]
+# Routes read path parameters through imported Annotated dependencies such as OwnedDeck,
+# which FAST003 can't follow: https://github.com/astral-sh/ruff/issues/21075
+"app/routers/*" = ["FAST003"]
 
 [tool.ruff.format]
 quote-style = "double"
