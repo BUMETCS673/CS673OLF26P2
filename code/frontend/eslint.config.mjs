@@ -53,7 +53,7 @@ export default [
       "react-hooks/exhaustive-deps": "error",
 
       // Fast Refresh silently stops working for a module that exports a component plus
-      // something else. AuthContext.jsx is exactly that shape, so allow constants.
+      // something else. AuthContext.tsx is exactly that shape, so allow constants.
       "react-refresh/only-export-components": [
         "warn",
         { allowConstantExport: true },

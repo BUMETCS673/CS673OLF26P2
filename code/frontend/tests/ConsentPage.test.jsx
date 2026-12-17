@@ -4,8 +4,8 @@
 
 import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { ConsentView } from '../src/pages/ConsentPage.jsx';
-import { createOAuthApi } from '../src/api/oauth.js';
+import { ConsentView } from '../src/pages/ConsentPage';
+import { createOAuthApi } from '../src/api/oauth';
 
 afterEach(cleanup);
 

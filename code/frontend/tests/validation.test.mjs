@@ -17,7 +17,7 @@ import {
   validateDisplayName,
   validateEmail,
   validatePassword,
-} from '../src/auth/validation.js';
+} from '../src/auth/validation';
 
 test('an email is required, and spaces alone count as blank', () => {
   assert.equal(validateEmail(''), 'Email is required.');

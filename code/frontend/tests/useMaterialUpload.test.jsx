@@ -7,7 +7,7 @@ import {
   POLL_MS,
   progressMessage,
   useMaterialUpload,
-} from '../src/hooks/useMaterialUpload.js';
+} from '../src/hooks/useMaterialUpload';
 
 beforeEach(() => { vi.useFakeTimers(); });
 

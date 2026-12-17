@@ -6,8 +6,8 @@
 
 import { afterEach, test, vi } from 'vitest';
 import assert from 'node:assert/strict';
-import { createStudyApi } from '../src/api/study.js';
-import { createAuthenticatedApi } from '../src/api/request.js';
+import { createStudyApi } from '../src/api/study';
+import { createAuthenticatedApi } from '../src/api/request';
 
 // Each test replaces fetch with a spy; put the real one back afterwards.
 afterEach(() => { vi.restoreAllMocks(); });

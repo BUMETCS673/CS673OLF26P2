@@ -6,7 +6,7 @@
 
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { formatInterval } from '../src/study/formatInterval.js';
+import { formatInterval } from '../src/study/formatInterval';
 
 const DAY = 24 * 60 * 60;
 

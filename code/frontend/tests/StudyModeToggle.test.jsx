@@ -11,7 +11,7 @@
 
 import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import StudyModeToggle from '../src/components/study/StudyModeToggle.jsx';
+import StudyModeToggle from '../src/components/study/StudyModeToggle';
 
 afterEach(cleanup);
 

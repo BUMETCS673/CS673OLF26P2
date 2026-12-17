@@ -12,13 +12,13 @@
 
 import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { DeckDetailView } from '../src/pages/DeckDetailPage.jsx';
+import { DeckDetailView } from '../src/pages/DeckDetailPage';
 
 // We import Vitest's functions rather than turning on its globals, so React Testing
 // Library can't find afterEach to clean up on its own.
 afterEach(cleanup);
 
-const DECK = { id: 2, name: 'Travel Spanish', description: 'English → Spanish' };
+const DECK = { id: 2, name: 'Travel Spanish', description: 'English → Spanish', due_counts: { learning: 0, review: 0, new: 0 } };
 const DUE_NINE = { learning: 3, review: 3, new: 3 };
 const BEACH = { id: 7, deck_id: 2, front: 'la playa', back: 'the beach', state: 'new', due_at: null };
 
@@ -57,13 +57,6 @@ test('a deck with no cards has no Study button', async () => {
 
   expect(await screen.findByRole('heading', { name: 'This deck is empty' })).toBeTruthy();
   expect(screen.queryByRole('button', { name: /Study now/ })).toBeNull();
-});
-
-test('a deck with cards but no due_counts shows "Study now" and no counts badge', async () => {
-  const { container } = renderDetail();
-
-  expect(await screen.findByRole('button', { name: 'Study now' })).toBeTruthy();
-  expect(container.querySelector('.badge-gold')).toBeNull();
 });
 
 test('each card shows where it stands', async () => {

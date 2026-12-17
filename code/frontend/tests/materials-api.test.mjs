@@ -1,7 +1,7 @@
 import { afterEach, test, vi } from 'vitest';
 import assert from 'node:assert/strict';
-import { createMaterialsApi } from '../src/api/materials.js';
-import { createAuthenticatedApi } from '../src/api/request.js';
+import { createMaterialsApi } from '../src/api/materials';
+import { createAuthenticatedApi } from '../src/api/request';
 
 afterEach(() => { vi.restoreAllMocks(); });
 

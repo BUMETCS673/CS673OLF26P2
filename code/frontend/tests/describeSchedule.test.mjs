@@ -8,7 +8,7 @@
 // Human role: acceptance examples, direction, and review by Nurzat Mukhamedali.
 
 import { expect, test } from 'vitest';
-import { describeDueCounts, describeSchedule } from '../src/study/describeSchedule.js';
+import { describeDueCounts, describeSchedule } from '../src/study/describeSchedule';
 
 // A fixed clock, so the labels don't depend on when the test runs.
 const NOW = Date.parse('2026-10-01T14:00:00Z');

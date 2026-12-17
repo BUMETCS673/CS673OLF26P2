@@ -2,9 +2,9 @@
 
 import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { createTutorApi } from '../src/api/tutor.js';
-import { DeckDetailView } from '../src/pages/DeckDetailPage.jsx';
-import { TutorView } from '../src/pages/TutorPage.jsx';
+import { createTutorApi } from '../src/api/tutor';
+import { DeckDetailView } from '../src/pages/DeckDetailPage';
+import { TutorView } from '../src/pages/TutorPage';
 
 afterEach(cleanup);
 
@@ -231,7 +231,7 @@ test('a failed load shows the error', async () => {
 test('the deck page opens the tutor', async () => {
   const onAskTutor = vi.fn();
   const api = {
-    getDeck: vi.fn().mockResolvedValue({ id: 2, name: 'Biology', description: null }),
+    getDeck: vi.fn().mockResolvedValue({ id: 2, name: 'Biology', description: null, due_counts: { learning: 0, review: 0, new: 0 } }),
     listCards: vi.fn().mockResolvedValue([]),
   };
   render(<DeckDetailView api={api} deckId="2" onBack={vi.fn()} onStudy={vi.fn()} onGenerate={vi.fn()}

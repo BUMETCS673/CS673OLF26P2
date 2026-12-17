@@ -3,24 +3,24 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
-import ProblemCardsBanner from '../src/components/ProblemCardsBanner.jsx';
-import SuggestionsCard from '../src/components/SuggestionsCard.jsx';
-import SuggestionsNotice from '../src/components/SuggestionsNotice.jsx';
-import { DeckDetailView } from '../src/pages/DeckDetailPage.jsx';
-import { DeckListView } from '../src/pages/DeckListPage.jsx';
+import ProblemCardsBanner from '../src/components/ProblemCardsBanner';
+import SuggestionsCard from '../src/components/SuggestionsCard';
+import SuggestionsNotice from '../src/components/SuggestionsNotice';
+import { DeckDetailView } from '../src/pages/DeckDetailPage';
+import { DeckListView } from '../src/pages/DeckListPage';
 import {
   MAX_POLLS,
   POLL_MS,
   SuggestionsContext,
   SuggestionsProvider,
   useSuggestions,
-} from '../src/suggestions/SuggestionsContext.jsx';
+} from '../src/suggestions/SuggestionsContext';
 
 const auth = vi.hoisted(() => ({ user: { id: 1 }, expireSession: () => {} }));
 vi.mock('../src/auth/AuthContext', () => ({ useAuth: () => auth }));
 
 const api = vi.hoisted(() => ({ getSuggestions: null }));
-vi.mock('../src/api/useApi.js', () => ({ useApi: () => api }));
+vi.mock('../src/api/useApi', () => ({ useApi: () => api }));
 
 const BIOLOGY = { review_id: 3, deck_id: 2, deck_name: 'Biology', card_count: 3 };
 const NONE = { processing: false, ready: [] };
@@ -250,7 +250,7 @@ test('the deck list page shows the home card', async () => {
 
 test('the deck page shows the banner', async () => {
   const deckApi = {
-    getDeck: vi.fn().mockResolvedValue({ id: 2, name: 'Biology', description: null }),
+    getDeck: vi.fn().mockResolvedValue({ id: 2, name: 'Biology', description: null, due_counts: { learning: 0, review: 0, new: 0 } }),
     listCards: vi.fn().mockResolvedValue([]),
   };
   render(withSuggestions(<DeckDetailView api={deckApi} deckId="2" onBack={vi.fn()} onStudy={vi.fn()}

@@ -13,7 +13,7 @@
 
 import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { DeckListView } from '../src/pages/DeckListPage.jsx';
+import { DeckListView } from '../src/pages/DeckListPage';
 
 // We import Vitest's functions rather than turning on its globals, so React Testing
 // Library can't find afterEach to clean up on its own.

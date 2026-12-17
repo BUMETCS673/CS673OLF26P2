@@ -8,7 +8,7 @@
 
 import { afterEach, expect, test } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import AiBadge from '../src/components/AiBadge.jsx';
+import AiBadge from '../src/components/AiBadge';
 
 afterEach(cleanup);
 
