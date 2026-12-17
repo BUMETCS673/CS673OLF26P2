@@ -9,14 +9,12 @@
 //   Unit test creation
 // Human role: acceptance examples, direction, and review by Nurzat Mukhamedali.
 
-import { afterEach, expect, test, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { expect, test, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
 import TypedAnswer from '../src/components/study/TypedAnswer';
 
-afterEach(cleanup);
-
-const box = () => screen.getByLabelText('Your answer');
-const type = (text) => fireEvent.change(box(), { target: { value: text } });
+const box = () => screen.getByLabelText<HTMLInputElement>('Your answer');
+const type = (text: string) => fireEvent.change(box(), { target: { value: text } });
 
 test('before grading: a focused "Your answer" box and a Check button', () => {
   render(<TypedAnswer answer={null} disabled={false} onSubmit={vi.fn()} />);
@@ -52,7 +50,7 @@ test('Enter in the box submits too', () => {
 
   type('el aeropuerto');
   // jsdom doesn't turn Enter into a submit, so submit the form the way the browser would.
-  fireEvent.submit(box().form);
+  fireEvent.submit(box().form!);
 
   expect(onSubmit).toHaveBeenCalledWith('el aeropuerto');
 });
@@ -61,7 +59,7 @@ test('disabled: the box and Check are disabled', () => {
   render(<TypedAnswer answer={null} disabled onSubmit={vi.fn()} />);
 
   expect(box().disabled).toBe(true);
-  expect(screen.getByRole('button', { name: 'Check' }).disabled).toBe(true);
+  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Check' }).disabled).toBe(true);
 });
 
 test('after grading, correct: "Correct" and the typed answer as written; no box', () => {

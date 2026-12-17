@@ -8,23 +8,20 @@
 //   Unit test creation
 // Human role: direction and review by Duc Anh Nguyen.
 
-import { afterEach, expect, test, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { expect, test, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { ComponentProps } from 'react';
 import CardForm from '../src/components/CardForm';
 
-// We import Vitest's functions rather than turning on its globals, so React Testing
-// Library can't find afterEach to clean up on its own.
-afterEach(cleanup);
-
-function renderForm(props = {}) {
+function renderForm(props: Partial<ComponentProps<typeof CardForm>> = {}) {
   const onSave = props.onSave ?? vi.fn().mockResolvedValue(undefined);
   const onCancel = vi.fn();
   render(<CardForm onSave={onSave} onCancel={onCancel} {...props} />);
   return { onSave, onCancel };
 }
 
-const field = (name) => screen.getByLabelText(name);
-const type = (name, value) => fireEvent.change(field(name), { target: { value } });
+const field = (name: string) => screen.getByLabelText<HTMLTextAreaElement>(name);
+const type = (name: string, value: string) => fireEvent.change(field(name), { target: { value } });
 
 test('a blank front and back are both reported, and nothing is saved', () => {
   const { onSave } = renderForm();

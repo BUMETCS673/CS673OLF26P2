@@ -10,15 +10,15 @@
 // Human role: direction and review by Duc Anh Nguyen.
 
 import { afterEach, expect, test, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import Header from '../src/components/Header';
+import type { User } from '../src/api/types';
 
-const auth = vi.hoisted(() => ({ user: null, logout: null }));
-vi.mock('../src/auth/AuthContext', () => ({ useAuth: () => auth }));
+const auth = vi.hoisted(() => ({ user: null as Partial<User> | null, logout: null as (() => Promise<unknown>) | null }));
+vi.mock('../src/auth/useAuth', () => ({ useAuth: () => auth }));
 
 afterEach(() => {
-  cleanup();
   Object.assign(auth, { user: null, logout: vi.fn() });
 });
 
@@ -56,14 +56,14 @@ test('without a display name, it falls back to the email', () => {
 });
 
 test('Sign out shows progress, logs out, and goes to the login page', async () => {
-  let finish;
+  let finish: () => void = () => undefined;
   auth.user = { id: 1, email: 'demo@cadence.local' };
-  auth.logout = vi.fn(() => new Promise((resolve) => { finish = resolve; }));
+  auth.logout = vi.fn().mockImplementation(() => new Promise<void>((resolve) => { finish = resolve; }));
   renderHeader();
 
   fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
 
-  const button = screen.getByRole('button', { name: 'Signing out…' });
+  const button = screen.getByRole<HTMLButtonElement>('button', { name: 'Signing out…' });
   expect(button.disabled).toBe(true);
   expect(auth.logout).toHaveBeenCalledTimes(1);
 

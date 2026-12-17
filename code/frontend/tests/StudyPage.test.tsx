@@ -11,58 +11,57 @@
 //   Unit test creation
 // Human role: acceptance examples, direction, and review by Duc Anh Nguyen.
 
-import { afterEach, expect, test, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { expect, test, vi, type Mock } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { StudyView } from '../src/pages/StudyPage';
-
-// We import Vitest's functions rather than turning on its globals, so React Testing
-// Library can't find afterEach to clean up on its own.
-afterEach(cleanup);
+import type { CardState, DueCards, StudyCard } from '../src/api/types';
+import { makeStudyCard } from './fixtures';
 
 const NOW = Date.parse('2026-10-01T14:00:00Z');
 const MINUTE = 60 * 1000;
 const DAY = 24 * 60 * MINUTE;
-const iso = (ms) => new Date(ms).toISOString();
+const iso = (ms: number) => new Date(ms).toISOString();
 
 // B1's Travel Spanish cards make the fixtures.
-const card = (id, front, back, state, dueAt = null) =>
-  ({ id, deck_id: 2, front, back, state, due_at: dueAt === null ? null : iso(dueAt) });
+const card = (id: number, front: string, back: string, state: CardState, dueAt: number | null = null) =>
+  makeStudyCard({ id, front, back, state, due_at: dueAt === null ? null : iso(dueAt) });
 const AIRPORT = card(1, 'the airport', 'el aeropuerto', 'review', NOW - 4 * DAY);
 const SONG = card(2, 'the song', 'la canción', 'new');
 const DECK = { id: 2, name: 'Travel Spanish' };
 
-const due = ({ learning = [], review = [], fresh = [] } = {}) => ({ learning, review, new: fresh });
+const due = ({ learning = [], review = [], fresh = [] }: Partial<Record<'learning' | 'review' | 'fresh', StudyCard[]>> = {}): DueCards => ({ learning, review, new: fresh });
 /** What the server sends back after a rating that leaves the card in review. */
-const reviewed = (c) => ({ ...c, state: 'review', due_at: iso(NOW + 3 * DAY) });
-const apiError = (code, message = 'Something went wrong') => Object.assign(new Error(message), { code });
+const reviewed = (c: StudyCard): StudyCard => ({ ...c, state: 'review', due_at: iso(NOW + 3 * DAY) });
+const apiError = (code: string, message = 'Something went wrong') => Object.assign(new Error(message), { code });
 
-function fakeApi({ dueCards = due({ review: [AIRPORT], fresh: [SONG] }), reviewCard } = {}) {
+function studyApi({ dueCards = due({ review: [AIRPORT], fresh: [SONG] }), reviewCard }: { dueCards?: DueCards; reviewCard?: Mock } = {}) {
   return {
     getDeck: vi.fn().mockResolvedValue(DECK),
     getDueCards: vi.fn().mockResolvedValue(dueCards),
-    reviewCard: reviewCard ?? vi.fn(async (id) => reviewed(id === AIRPORT.id ? AIRPORT : SONG)),
+    reviewCard: reviewCard ?? vi.fn().mockImplementation(async (id: number) => reviewed(id === AIRPORT.id ? AIRPORT : SONG)),
   };
 }
 
-function renderView(api = fakeApi(), onExit = vi.fn()) {
+function renderView(api = studyApi(), onExit = vi.fn()) {
   render(<StudyView api={api} deckId="2" onExit={onExit} now={() => NOW} />);
   return { api, onExit };
 }
 
-const ratingButton = (name) => screen.queryByRole('button', { name: new RegExp(`^${name}`) });
+const ratingButton = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name: new RegExp(`^${name}`) });
+const queryRatingButton = (name: string) => screen.queryByRole('button', { name: new RegExp(`^${name}`) });
 const showAnswer = () => fireEvent.click(screen.getByRole('button', { name: 'Show answer' }));
 const summaryText = () =>
-  screen.getByRole('heading', { name: 'Session complete' }).closest('.session-summary').textContent;
+  screen.getByRole('heading', { name: 'Session complete' }).closest('.session-summary')?.textContent;
 // The page listens on window. A key pressed on the page bubbles up to it, the same as a
 // real key press with nothing focused.
-const press = (key) => fireEvent.keyDown(screen.getByRole('main'), { key });
+const press = (key: string) => fireEvent.keyDown(screen.getByRole('main'), { key });
 
 test('the first card shows its front, not its back, and no rating buttons', async () => {
   renderView();
 
   expect(await screen.findByText('the airport')).toBeTruthy();
   expect(screen.queryByText('el aeropuerto')).toBeNull();
-  expect(ratingButton('Good')).toBeNull();
+  expect(queryRatingButton('Good')).toBeNull();
   expect(screen.getByRole('heading', { name: 'Travel Spanish' })).toBeTruthy();
   expect(screen.getByText('2 cards left')).toBeTruthy();
 });
@@ -74,7 +73,7 @@ test('Show answer reveals the back and the four rating buttons', async () => {
   showAnswer();
 
   expect(screen.getByText('el aeropuerto')).toBeTruthy();
-  for (const name of ['Again', 'Hard', 'Good', 'Easy']) expect(ratingButton(name)).toBeTruthy();
+  for (const name of ['Again', 'Hard', 'Good', 'Easy']) expect(queryRatingButton(name)).toBeTruthy();
 });
 
 test('Space reveals the answer too', async () => {
@@ -110,14 +109,14 @@ test('Good saves the rating once and shows the next card', async () => {
 
 /** A reviewCard that stays pending until the test resolves it. */
 function heldReview() {
-  let resolve;
-  const reviewCard = vi.fn(() => new Promise((done) => { resolve = done; }));
-  return { reviewCard, finish: (value) => resolve(value) };
+  let resolve: (value: unknown) => void = () => undefined;
+  const reviewCard = vi.fn().mockImplementation(() => new Promise((done) => { resolve = done; }));
+  return { reviewCard, finish: (value: unknown) => { resolve(value); } };
 }
 
 test('Good clicked twice in quick succession saves once', async () => {
   const held = heldReview();
-  const { api } = renderView(fakeApi({ reviewCard: held.reviewCard }));
+  const { api } = renderView(studyApi({ reviewCard: held.reviewCard }));
   await screen.findByText('the airport');
   showAnswer();
 
@@ -132,7 +131,7 @@ test('Good clicked twice in quick succession saves once', async () => {
 
 test('3 pressed twice saves once', async () => {
   const held = heldReview();
-  const { api } = renderView(fakeApi({ reviewCard: held.reviewCard }));
+  const { api } = renderView(studyApi({ reviewCard: held.reviewCard }));
   await screen.findByText('the airport');
   showAnswer();
 
@@ -147,7 +146,7 @@ test('3 pressed twice saves once', async () => {
 
 test('a digit that lands between the response and the re-render saves nothing more', async () => {
   const held = heldReview();
-  const { api } = renderView(fakeApi({ reviewCard: held.reviewCard }));
+  const { api } = renderView(studyApi({ reviewCard: held.reviewCard }));
   await screen.findByText('the airport');
   showAnswer();
 
@@ -177,7 +176,7 @@ test('a conflict skips to the next card without counting the answer', async () =
   const reviewCard = vi.fn()
     .mockRejectedValueOnce(apiError('conflict', "Card isn't due yet"))
     .mockResolvedValueOnce(reviewed(SONG));
-  renderView(fakeApi({ reviewCard }));
+  renderView(studyApi({ reviewCard }));
   await screen.findByText('the airport');
   showAnswer();
 
@@ -197,7 +196,7 @@ test('a network error keeps the card revealed, shows an alert, and lets Good try
   const reviewCard = vi.fn()
     .mockRejectedValueOnce(apiError('network_error', "Can't reach the server."))
     .mockResolvedValueOnce(reviewed(AIRPORT));
-  renderView(fakeApi({ reviewCard }));
+  renderView(studyApi({ reviewCard }));
   await screen.findByText('the airport');
   showAnswer();
 
@@ -216,7 +215,7 @@ test('a network error keeps the card revealed, shows an alert, and lets Good try
 
 test('the only card left, back as learning in 10 minutes, shows again unrevealed', async () => {
   const reviewCard = vi.fn().mockResolvedValue({ ...SONG, state: 'learning', due_at: iso(NOW + 10 * MINUTE) });
-  renderView(fakeApi({ dueCards: due({ fresh: [SONG] }), reviewCard }));
+  renderView(studyApi({ dueCards: due({ fresh: [SONG] }), reviewCard }));
   await screen.findByText('the song');
   showAnswer();
 
@@ -228,7 +227,7 @@ test('the only card left, back as learning in 10 minutes, shows again unrevealed
 });
 
 test('rating the last card shows the summary with the counts', async () => {
-  renderView(fakeApi({ dueCards: due({ review: [AIRPORT] }) }));
+  renderView(studyApi({ dueCards: due({ review: [AIRPORT] }) }));
   await screen.findByText('the airport');
   showAnswer();
 
@@ -240,13 +239,13 @@ test('rating the last card shows the summary with the counts', async () => {
 });
 
 test('nothing due goes straight to the summary empty state', async () => {
-  renderView(fakeApi({ dueCards: due() }));
+  renderView(studyApi({ dueCards: due() }));
 
   expect(await screen.findByRole('heading', { name: 'Nothing to study right now' })).toBeTruthy();
 });
 
 test('a deck that does not exist says so, with a way back', async () => {
-  const api = fakeApi();
+  const api = studyApi();
   api.getDeck.mockRejectedValue(apiError('not_found', 'Deck not found.'));
   const { onExit } = renderView(api);
 
@@ -257,7 +256,7 @@ test('a deck that does not exist says so, with a way back', async () => {
 });
 
 test('any other load failure shows the message and Try again loads again', async () => {
-  const api = fakeApi();
+  const api = studyApi();
   api.getDueCards.mockRejectedValueOnce(apiError('network_error', "Can't reach the server."));
   renderView(api);
 
@@ -272,7 +271,7 @@ test('Study more on the summary fetches again and starts a new session', async (
   // Only a learning card beyond the 20-minute learn-ahead window: the session finishes
   // at once, and the summary offers Study more.
   const later = card(3, 'the ticket', 'el boleto', 'learning', NOW + 30 * MINUTE);
-  const api = fakeApi({ dueCards: due({ learning: [later] }) });
+  const api = studyApi({ dueCards: due({ learning: [later] }) });
   api.getDueCards.mockResolvedValueOnce(due({ learning: [later] }))
     .mockResolvedValueOnce(due({ fresh: [SONG] }));
   renderView(api);
@@ -293,21 +292,22 @@ test('Study more on the summary fetches again and starts a new session', async (
 //   Unit test creation
 // Human role: acceptance examples, direction, and review by Nurzat Mukhamedali.
 
-const mode = (name) => screen.getByRole('radio', { name });
-const answerBox = () => screen.queryByLabelText('Your answer');
-const focused = () => screen.getByRole('main').ownerDocument.activeElement;
+const mode = (name: string) => screen.getByRole<HTMLInputElement>('radio', { name });
+const answerBox = () => screen.getByLabelText<HTMLInputElement>('Your answer');
+const queryAnswerBox = () => screen.queryByLabelText('Your answer');
+const focused = () => screen.getByRole('main').ownerDocument.activeElement!;
 
-async function startTyped(api = fakeApi()) {
+async function startTyped(api = studyApi()) {
   renderView(api);
   await screen.findByText('the airport');
   fireEvent.click(mode('Typed answer'));
   return api;
 }
 
-function submitTyped(text) {
+function submitTyped(text: string) {
   fireEvent.change(answerBox(), { target: { value: text } });
   // jsdom doesn't turn Enter into a submit, so submit the form the way the browser would.
-  fireEvent.submit(answerBox().form);
+  fireEvent.submit(answerBox().form!);
 }
 
 test('typed mode: the page loads with "Flashcard" checked and Show answer showing', async () => {
@@ -316,13 +316,13 @@ test('typed mode: the page loads with "Flashcard" checked and Show answer showin
 
   expect(mode('Flashcard').checked).toBe(true);
   expect(screen.getByRole('button', { name: 'Show answer' })).toBeTruthy();
-  expect(answerBox()).toBeNull();
+  expect(queryAnswerBox()).toBeNull();
 });
 
 test('typed mode: choosing "Typed answer" shows a focused box, no Show answer, and no back', async () => {
   await startTyped();
 
-  expect(answerBox()).toBeTruthy();
+  expect(queryAnswerBox()).toBeTruthy();
   expect(focused()).toBe(answerBox());
   expect(screen.queryByRole('button', { name: 'Show answer' })).toBeNull();
   expect(screen.queryByText('el aeropuerto')).toBeNull();
@@ -395,7 +395,7 @@ test('typed mode, the box focused: Space types a space and reveals nothing', asy
 
   expect(notPrevented).toBe(true);
   expect(screen.queryByText('el aeropuerto')).toBeNull();
-  expect(ratingButton('Good')).toBeNull();
+  expect(queryRatingButton('Good')).toBeNull();
 });
 
 test('typed mode, focus elsewhere: Space reveals nothing either', async () => {
@@ -404,7 +404,7 @@ test('typed mode, focus elsewhere: Space reveals nothing either', async () => {
   press(' ');
 
   expect(screen.queryByText('el aeropuerto')).toBeNull();
-  expect(answerBox()).toBeTruthy();
+  expect(queryAnswerBox()).toBeTruthy();
 });
 
 test('flashcard mode, right after clicking the toggle: Space reveals the answer', async () => {
@@ -414,7 +414,7 @@ test('flashcard mode, right after clicking the toggle: Space reveals the answer'
   fireEvent.keyDown(mode('Flashcard'), { key: ' ' });
 
   expect(screen.getByText('el aeropuerto')).toBeTruthy();
-  expect(ratingButton('Good')).toBeTruthy();
+  expect(queryRatingButton('Good')).toBeTruthy();
 });
 
 test('graded in typed mode, then "Flashcard": the buttons and suggestion stay; the next card has Show answer', async () => {
@@ -429,7 +429,7 @@ test('graded in typed mode, then "Flashcard": the buttons and suggestion stay; t
 
   expect(await screen.findByText('the song')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Show answer' })).toBeTruthy();
-  expect(answerBox()).toBeNull();
+  expect(queryAnswerBox()).toBeNull();
 });
 
 test('typed mode, the summary showing: Study more starts the new session still in typed mode', async () => {
@@ -437,7 +437,7 @@ test('typed mode, the summary showing: Study more starts the new session still i
   // offers Study more.
   const reviewCard = vi.fn().mockResolvedValue(
     { ...AIRPORT, state: 'learning', due_at: iso(NOW + 30 * MINUTE) });
-  const api = fakeApi({ reviewCard });
+  const api = studyApi({ reviewCard });
   api.getDueCards.mockResolvedValueOnce(due({ review: [AIRPORT] }))
     .mockResolvedValueOnce(due({ fresh: [SONG] }));
   await startTyped(api);
@@ -447,7 +447,7 @@ test('typed mode, the summary showing: Study more starts the new session still i
   fireEvent.click(await screen.findByRole('button', { name: 'Study more' }));
 
   expect(await screen.findByText('the song')).toBeTruthy();
-  expect(answerBox()).toBeTruthy();
+  expect(queryAnswerBox()).toBeTruthy();
   expect(mode('Typed answer').checked).toBe(true);
 });
 
@@ -464,14 +464,14 @@ test('typed mode, a card rated: the next card shows with its box empty and focus
 
 test('typed mode: the same card back as learning gets a fresh, empty box', async () => {
   const reviewCard = vi.fn().mockResolvedValue({ ...SONG, state: 'learning', due_at: iso(NOW + 10 * MINUTE) });
-  renderView(fakeApi({ dueCards: due({ fresh: [SONG] }), reviewCard }));
+  renderView(studyApi({ dueCards: due({ fresh: [SONG] }), reviewCard }));
   await screen.findByText('the song');
   fireEvent.click(mode('Typed answer'));
   submitTyped('la cancion');
 
   fireEvent.click(ratingButton('Again'));
 
-  await vi.waitFor(() => expect(answerBox()).toBeTruthy());
+  await vi.waitFor(() => expect(queryAnswerBox()).toBeTruthy());
   expect(answerBox().value).toBe('');
   expect(screen.queryByText('Incorrect')).toBeNull();
 });

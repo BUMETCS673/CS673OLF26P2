@@ -1,5 +1,5 @@
 import { plural } from '../plural';
-import { useSuggestions } from '../suggestions/SuggestionsContext';
+import { useSuggestions } from '../suggestions/useSuggestions';
 import '../problemCards.css';
 
 // The home page's list of ready suggestions, across all decks

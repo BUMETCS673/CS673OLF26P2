@@ -10,21 +10,19 @@
 //   Unit test creation
 // Human role: plan approval, code review, and hands-on testing by Miles Cameron.
 
-import { afterEach, expect, test, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { expect, test, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import type { ComponentProps } from 'react';
 import CardRow from '../src/components/CardRow';
+import { makeCard } from './fixtures';
 
-// We import Vitest's functions rather than turning on its globals, so React Testing
-// Library can't find afterEach to clean up on its own.
-afterEach(cleanup);
-
-const card = { id: 7, deck_id: 3, front: 'la biblioteca', back: 'the library' };
+const card = makeCard({ id: 7, deck_id: 3, front: 'la biblioteca', back: 'the library' });
 const NOW = Date.parse('2026-10-01T14:00:00Z');
 
-function renderRow(props = {}) {
+function renderRow(props: Partial<ComponentProps<typeof CardRow>> = {}) {
   return render(
     <ul>
-      <CardRow card={card} index={0} onSave={vi.fn()} onDelete={vi.fn()} now={NOW} {...props} />
+      <CardRow card={card} index={0} onSave={vi.fn()} onDelete={vi.fn()} onReport={vi.fn()} now={NOW} {...props} />
     </ul>,
   );
 }
@@ -80,11 +78,8 @@ test('an AI card shows "AI-generated" beside its schedule badge', () => {
   expect(ai.parentElement).toBe(screen.getByText('New').parentElement);
 });
 
-test('a manual card, or one with no origin, has no AI badge', () => {
-  const { rerender } = renderRow({ card: { ...card, origin: 'manual' } });
-  expect(screen.queryByText('AI-generated')).toBeNull();
-
-  rerender(<ul><CardRow card={card} index={0} onSave={vi.fn()} onDelete={vi.fn()} now={NOW} /></ul>);
+test('a manual card has no AI badge', () => {
+  renderRow({ card: { ...card, origin: 'manual' } });
   expect(screen.queryByText('AI-generated')).toBeNull();
 });
 

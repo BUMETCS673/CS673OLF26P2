@@ -9,19 +9,16 @@
 //   Unit test creation
 // Human role: acceptance examples, direction, and review by Duc Anh Nguyen.
 
-import { afterEach, expect, test, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { expect, test, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import type { ComponentProps } from 'react';
 import SessionSummary from '../src/components/study/SessionSummary';
-
-// We import Vitest's functions rather than turning on its globals, so React Testing
-// Library can't find afterEach to clean up on its own.
-afterEach(cleanup);
 
 // A fixed clock, so "More cards in 25m" doesn't depend on when the test runs.
 const NOW = Date.parse('2026-10-01T14:00:00Z');
 const ZERO = { again: 0, hard: 0, good: 0, easy: 0 };
 
-function renderSummary(props = {}) {
+function renderSummary(props: Partial<ComponentProps<typeof SessionSummary>> = {}) {
   return render(
     <SessionSummary counts={ZERO} nextLearningDue={null} now={NOW}
       onStudyMore={vi.fn()} onExit={vi.fn()} {...props} />,
@@ -49,7 +46,7 @@ test('a next due time 25 minutes after now: More cards in 25m, and Study more ca
   });
 
   expect(screen.getByText('More cards in 25m')).toBeTruthy();
-  fireEvent.click(studyMore());
+  fireEvent.click(screen.getByRole('button', { name: 'Study more' }));
 
   expect(onStudyMore).toHaveBeenCalledTimes(1);
 });

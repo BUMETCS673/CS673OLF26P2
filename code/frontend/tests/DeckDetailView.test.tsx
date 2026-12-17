@@ -10,34 +10,45 @@
 //   Unit test creation
 // Human role: acceptance examples, direction, and review by Nurzat Mukhamedali.
 
-import { afterEach, expect, test, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { expect, test, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import type { ComponentProps } from 'react';
 import { DeckDetailView } from '../src/pages/DeckDetailPage';
+import type { Card, Deck } from '../src/api/types';
+import { fakeApi } from './fakes';
+import { makeCard } from './fixtures';
 
-// We import Vitest's functions rather than turning on its globals, so React Testing
-// Library can't find afterEach to clean up on its own.
-afterEach(cleanup);
+type DetailApi = ComponentProps<typeof DeckDetailView>['api'];
 
 const DECK = { id: 2, name: 'Travel Spanish', description: 'English → Spanish', due_counts: { learning: 0, review: 0, new: 0 } };
 const DUE_NINE = { learning: 3, review: 3, new: 3 };
-const BEACH = { id: 7, deck_id: 2, front: 'la playa', back: 'the beach', state: 'new', due_at: null };
+const BEACH = makeCard({ id: 7, front: 'la playa', back: 'the beach' });
 
 const NO_COUNTS = { learning: 0, review: 0, new: 0 };
 
-function renderDetail({ deck = DECK, cards = [BEACH], api: overrides = {} } = {}) {
+interface DetailSetup {
+  deck?: Partial<Deck>;
+  cards?: Partial<Card>[];
+  api?: Partial<DetailApi>;
+}
+
+function renderDetail({ deck = DECK, cards = [BEACH], api: overrides = {} }: DetailSetup = {}) {
   const api = {
     getDeck: vi.fn().mockResolvedValue(deck),
     listCards: vi.fn().mockResolvedValue(cards),
-    createCard: vi.fn(async (deckId, body) => ({ id: 8, deck_id: deckId, state: 'new', due_at: null, ...body })),
+    createCard: vi.fn().mockImplementation(async (deckId, body) => ({ id: 8, deck_id: deckId, state: 'new', due_at: null, ...body })),
     deleteCard: vi.fn().mockResolvedValue(null),
+    updateCard: vi.fn(),
+    reportCard: vi.fn(),
     ...overrides,
   };
   const onStudy = vi.fn();
-  const { container } = render(<DeckDetailView api={api} deckId="2" onBack={vi.fn()} onStudy={onStudy} />);
+  const { container } = render(<DeckDetailView api={api} deckId="2" onBack={vi.fn()} onStudy={onStudy}
+    onGenerate={vi.fn()} onReviewProblemCards={vi.fn()} />);
   return { api, onStudy, container };
 }
 
-function addCard(front, back) {
+function addCard(front: string, back: string) {
   fireEvent.change(screen.getByLabelText('Front'), { target: { value: front } });
   fireEvent.change(screen.getByLabelText('Back'), { target: { value: back } });
   fireEvent.click(screen.getByRole('button', { name: 'Save card' }));
@@ -119,7 +130,8 @@ test('a deck with no cards still shows "Generate with AI", which calls onGenerat
     listCards: vi.fn().mockResolvedValue([]),
   };
   const onGenerate = vi.fn();
-  render(<DeckDetailView api={api} deckId="2" onBack={vi.fn()} onStudy={vi.fn()} onGenerate={onGenerate} />);
+  render(<DeckDetailView api={fakeApi<DetailApi>(api)} deckId="2" onBack={vi.fn()} onStudy={vi.fn()}
+    onGenerate={onGenerate} onReviewProblemCards={vi.fn()} />);
 
   const button = await screen.findByRole('button', { name: 'Generate with AI' });
   expect(button.className).toBe('button secondary');

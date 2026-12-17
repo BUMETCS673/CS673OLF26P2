@@ -7,7 +7,7 @@ import DeckLoadError from '../components/DeckLoadError';
 import { useLoad } from '../hooks/useLoad';
 import { useRequest } from '../hooks/useRequest';
 import { plural } from '../plural';
-import { useSuggestions } from '../suggestions/SuggestionsContext';
+import { useSuggestions } from '../suggestions/useSuggestions';
 import '../generate.css';
 import '../problemCards.css';
 

@@ -8,23 +8,20 @@
 //   Unit test creation
 // Human role: direction and review by Duc Anh Nguyen.
 
-import { afterEach, expect, test, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { expect, test, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import type { ComponentProps } from 'react';
 import DeckForm from '../src/components/DeckForm';
 
-// We import Vitest's functions rather than turning on its globals, so React Testing
-// Library can't find afterEach to clean up on its own.
-afterEach(cleanup);
-
-function renderForm(props = {}) {
+function renderForm(props: Partial<ComponentProps<typeof DeckForm>> = {}) {
   const onSave = props.onSave ?? vi.fn().mockResolvedValue(undefined);
   const onCancel = vi.fn();
   render(<DeckForm onSave={onSave} onCancel={onCancel} {...props} />);
   return { onSave, onCancel };
 }
 
-const name = () => screen.getByLabelText('Deck name');
-const description = () => screen.getByLabelText(/Description/);
+const name = () => screen.getByLabelText<HTMLInputElement>('Deck name');
+const description = () => screen.getByLabelText<HTMLTextAreaElement>(/Description/);
 const create = () => fireEvent.click(screen.getByRole('button', { name: 'Create deck' }));
 
 test('a deck needs a name, and spaces alone are not one', () => {

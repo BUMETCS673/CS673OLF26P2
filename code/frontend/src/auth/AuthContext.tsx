@@ -1,22 +1,12 @@
 // Who's signed in. GET /api/auth/me on page load is what keeps a refresh signed in: the session
 // is the HttpOnly cookie, so nothing about the user is kept in storage.
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import * as authApi from '../api/auth';
 import { toFailure } from '../api/client';
 import type { User } from '../api/types';
-
-interface Auth {
-  user: User | null;
-  loading: boolean; // true until /me answers, so routes don't redirect a signed-in user on refresh
-  login: typeof authApi.login;
-  register: typeof authApi.register;
-  logout: () => Promise<void>;
-  expireSession: () => void;
-}
-
-const AuthContext = createContext<Auth | null>(null);
+import { AuthContext } from './useAuth';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -71,10 +61,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (context === null) throw new Error('useAuth() must be used inside <AuthProvider>.');
-  return context;
 }

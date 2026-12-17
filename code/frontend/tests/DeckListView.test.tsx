@@ -11,13 +11,12 @@
 //   Unit test creation
 // Human role: acceptance examples, direction, and review by Nurzat Mukhamedali.
 
-import { afterEach, expect, test, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { expect, test, vi } from 'vitest';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { DeckListView } from '../src/pages/DeckListPage';
-
-// We import Vitest's functions rather than turning on its globals, so React Testing
-// Library can't find afterEach to clean up on its own.
-afterEach(cleanup);
+import type { DecksApi } from '../src/api/decks';
+import type { Deck } from '../src/api/types';
+import { fakeApi } from './fakes';
 
 const SPANISH = {
   id: 1, name: 'Spanish 101', description: '', card_count: 4,
@@ -28,14 +27,14 @@ const TRAVEL = {
   due_counts: { learning: 3, review: 3, new: 3 },
 };
 
-function renderList(decks) {
-  const api = { listDecks: vi.fn().mockResolvedValue(decks) };
+function renderList(decks: Partial<Deck>[]) {
+  const api = fakeApi<DecksApi>({ listDecks: vi.fn().mockResolvedValue(decks) });
   const onStudyDeck = vi.fn();
-  render(<DeckListView api={api} onOpenDeck={vi.fn()} onStudyDeck={onStudyDeck} />);
+  render(<DeckListView api={api} onOpenDeck={vi.fn()} onStudyDeck={onStudyDeck} onReviewSuggestions={vi.fn()} />);
   return { onStudyDeck };
 }
 
-const deckTile = (name) => screen.getByRole('button', { name: `Open ${name}` }).closest('li');
+const deckTile = (name: string) => screen.getByRole('button', { name: `Open ${name}` }).closest('li')!;
 
 test('a deck with four new cards shows "4 new", and Study calls onStudyDeck with its id', async () => {
   const { onStudyDeck } = renderList([SPANISH, TRAVEL]);

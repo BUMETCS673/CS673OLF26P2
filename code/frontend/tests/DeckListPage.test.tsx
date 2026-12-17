@@ -9,34 +9,32 @@
 //   Unit test creation
 // Human role: direction and review by Duc Anh Nguyen.
 
-import { afterEach, expect, test, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { expect, test, vi } from 'vitest';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { DeckListView } from '../src/pages/DeckListPage';
-
-// We import Vitest's functions rather than turning on its globals, so React Testing
-// Library can't find afterEach to clean up on its own.
-afterEach(cleanup);
+import type { Deck } from '../src/api/types';
 
 const SPANISH = { id: 1, name: 'Spanish 101', description: 'Core vocabulary', card_count: 4 };
 const TRAVEL = { id: 2, name: 'Travel Spanish', description: '', card_count: 1 };
 
-function fakeApi(decks = [SPANISH, TRAVEL]) {
+function decksApi(decks: Partial<Deck>[] = [SPANISH, TRAVEL]) {
   return {
     listDecks: vi.fn().mockResolvedValue(decks),
-    createDeck: vi.fn(async (body) => ({ id: 3, card_count: 0, ...body })),
-    updateDeck: vi.fn(async (id, body) => ({ ...SPANISH, ...body })),
+    createDeck: vi.fn().mockImplementation(async (body) => ({ id: 3, card_count: 0, ...body })),
+    updateDeck: vi.fn().mockImplementation(async (id, body) => ({ ...SPANISH, ...body })),
     deleteDeck: vi.fn().mockResolvedValue(null),
   };
 }
 
-function renderList(api = fakeApi()) {
+function renderList(api = decksApi()) {
   const onOpenDeck = vi.fn();
   const onDeckCreated = vi.fn();
-  render(<DeckListView api={api} onOpenDeck={onOpenDeck} onDeckCreated={onDeckCreated} />);
+  render(<DeckListView api={api} onOpenDeck={onOpenDeck} onDeckCreated={onDeckCreated} onStudyDeck={vi.fn()}
+    onReviewSuggestions={vi.fn()} />);
   return { api, onOpenDeck, onDeckCreated };
 }
 
-const deckTile = (name) => screen.getByRole('button', { name }).closest('li');
+const deckTile = (name: string) => screen.getByRole('button', { name }).closest('li')!;
 
 test('shows a loading message, then every deck with its card count', async () => {
   renderList();
@@ -66,7 +64,7 @@ test('the deck name and Open deck both open the deck', async () => {
 });
 
 test('a failed load shows the message, and Try again loads again', async () => {
-  const api = fakeApi();
+  const api = decksApi();
   api.listDecks.mockRejectedValueOnce(new Error("Can't reach the server."));
   renderList(api);
 
@@ -78,7 +76,7 @@ test('a failed load shows the message, and Try again loads again', async () => {
 });
 
 test('with no decks, the empty state offers to create the first one', async () => {
-  const { api, onDeckCreated } = renderList(fakeApi([]));
+  const { api, onDeckCreated } = renderList(decksApi([]));
 
   fireEvent.click(await screen.findByRole('button', { name: 'Create your first deck' }));
   fireEvent.change(screen.getByLabelText('Deck name'), { target: { value: 'Travel Spanish' } });
@@ -135,7 +133,7 @@ test('confirming the delete removes the deck and says so', async () => {
 });
 
 test('a failed delete keeps the deck and shows why', async () => {
-  const api = fakeApi();
+  const api = decksApi();
   api.deleteDeck.mockRejectedValue(new Error('Could not delete this deck.'));
   renderList(api);
 

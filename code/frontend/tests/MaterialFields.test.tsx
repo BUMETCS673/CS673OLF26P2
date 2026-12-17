@@ -1,19 +1,15 @@
 // @vitest-environment jsdom
 
-import { useState } from 'react';
-import { afterEach, expect, test, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { useState, type ComponentProps } from 'react';
+import { expect, test, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
 import MaterialFields from '../src/components/generate/MaterialFields';
+import { makeMaterial } from './fixtures';
 
-afterEach(cleanup);
-
-const READY = {
-  id: 7, filename: 'notes.pdf', status: 'ready', stage: 'finding_topics',
-  chunks_done: 3, chunks_total: 3, suggested_topics: ['Mitosis', 'Enzymes'], error: null,
-};
+const READY = makeMaterial();
 const QUESTION = 'What do you want to focus on?';
 
-function renderFields(props = {}) {
+function renderFields(props: Partial<ComponentProps<typeof MaterialFields>> = {}) {
   const onChooseFile = vi.fn();
   const onTopicChange = vi.fn();
   render(<MaterialFields id="form" uploading={false} material={null} error={null} topic=""
@@ -21,9 +17,9 @@ function renderFields(props = {}) {
   return { onChooseFile, onTopicChange };
 }
 
-const fileInput = () => screen.getByLabelText('File');
+const fileInput = () => screen.getByLabelText<HTMLInputElement>('File');
 
-function choose(name, size = 10) {
+function choose(name: string, size = 10) {
   const file = new File(['x'], name);
   Object.defineProperty(file, 'size', { value: size });
   fireEvent.change(fileInput(), { target: { files: [file] } });
@@ -136,12 +132,12 @@ test('a suggested topic fills the box, and shows as chosen', () => {
 
   fireEvent.click(chip);
 
-  expect(screen.getByLabelText(QUESTION).value).toBe('Mitosis');
+  expect(screen.getByLabelText<HTMLInputElement>(QUESTION).value).toBe('Mitosis');
   expect(chip.getAttribute('aria-pressed')).toBe('true');
 });
 
 test('a suggested topic doesnt submit the form', () => {
-  const onSubmit = vi.fn((event) => event.preventDefault());
+  const onSubmit = vi.fn().mockImplementation((event) => event.preventDefault());
   render(<form onSubmit={onSubmit}>
     <MaterialFields id="form" uploading={false} material={READY} error={null} topic=""
       onChooseFile={() => {}} onTopicChange={() => {}} />

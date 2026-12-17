@@ -1,27 +1,30 @@
 // @vitest-environment jsdom
 
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { act, cleanup, renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import {
   MAX_POLL_FAILURES,
   POLL_MS,
   progressMessage,
   useMaterialUpload,
 } from '../src/hooks/useMaterialUpload';
+import type { followJob } from '../src/api/jobs';
+import type { JobEvent, Material } from '../src/api/types';
+import { makeMaterial } from './fixtures';
 
 beforeEach(() => { vi.useFakeTimers(); });
 
 afterEach(() => {
-  cleanup();
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
 const FILE = new File(['Cells divide.'], 'notes.txt');
-const processing = (extra = {}) => ({ id: 7, status: 'processing', stage: 'queued', ...extra });
-const READY = { id: 7, status: 'ready', stage: 'finding_topics', suggested_topics: ['Cells'] };
+const processing = (extra: Partial<Material> = {}) =>
+  makeMaterial({ status: 'processing', stage: 'queued', ...extra });
+const READY = makeMaterial({ suggested_topics: ['Cells'] });
 
-function setUp({ upload = processing(), polls = [] } = {}) {
+function setUp({ upload = processing(), polls = [] }: { upload?: Material; polls?: (Material | Error)[] } = {}) {
   const getMaterial = vi.fn();
   polls.forEach((poll) => {
     if (poll instanceof Error) getMaterial.mockRejectedValueOnce(poll);
@@ -31,10 +34,11 @@ function setUp({ upload = processing(), polls = [] } = {}) {
   return { api, ...renderHook(() => useMaterialUpload(api)) };
 }
 
-const start = (result, file = FILE) => act(() => result.current.upload(file));
+const start = (result: { current: ReturnType<typeof useMaterialUpload> }, file = FILE) =>
+  act(() => result.current.upload(file));
 const nextPoll = () => act(() => vi.advanceTimersByTimeAsync(POLL_MS));
 
-function setUpFollowing(follow, polls = [READY]) {
+function setUpFollowing(follow: typeof followJob, polls = [READY]) {
   const getMaterial = vi.fn();
   polls.forEach((poll) => getMaterial.mockResolvedValueOnce(poll));
   const api = { upload: vi.fn().mockResolvedValue(processing({ job_id: 3 })), getMaterial };
@@ -42,13 +46,13 @@ function setUpFollowing(follow, polls = [READY]) {
 }
 
 test('a file with a job follows it, and shows its progress without polling', async () => {
-  let options;
-  const follow = vi.fn((_id, given) => { options = given; return new Promise(() => {}); });
+  let onProgress: (event: JobEvent<Partial<Material>>) => void = () => undefined;
+  const follow = vi.fn().mockImplementation((_id, given) => { onProgress = given.onProgress; return new Promise(() => {}); });
   const { api, result } = setUpFollowing(follow);
   await start(result);
 
   expect(follow.mock.calls[0][0]).toBe(3);
-  act(() => options.onProgress({ status: 'running', progress: { stage: 'embedding', chunks_done: 4 } }));
+  act(() => { onProgress({ status: 'running', progress: { stage: 'embedding', chunks_done: 4 } }); });
   expect(result.current.material).toMatchObject({ stage: 'embedding', chunks_done: 4, id: 7 });
 
   await nextPoll();
@@ -71,7 +75,7 @@ test('polling takes over if the stream cant be used', async () => {
   const { api, result } = setUpFollowing(follow, [stillGoing, READY]);
   await start(result);
   await act(async () => { await vi.advanceTimersByTimeAsync(0); });
-  expect(result.current.material.stage).toBe('reading');
+  expect(result.current.material?.stage).toBe('reading');
 
   await nextPoll();
   expect(api.getMaterial).toHaveBeenCalledTimes(2);
@@ -80,25 +84,25 @@ test('polling takes over if the stream cant be used', async () => {
 });
 
 test('leaving the page closes the stream', async () => {
-  let signal;
-  const follow = vi.fn((_id, given) => { signal = given.signal; return new Promise(() => {}); });
+  const seen: { signal?: AbortSignal } = {};
+  const follow = vi.fn().mockImplementation((_id, given) => { seen.signal = given.signal; return new Promise(() => {}); });
   const { result, unmount } = setUpFollowing(follow);
   await start(result);
 
   unmount();
 
-  expect(signal.aborted).toBe(true);
+  expect(seen.signal?.aborted).toBe(true);
 });
 
 test('an upload gives its document, and shows uploading until the answer comes', async () => {
-  let answer;
+  let answer: (material: Material) => void = () => undefined;
   const api = {
-    upload: vi.fn(() => new Promise((resolve) => { answer = resolve; })),
+    upload: vi.fn().mockImplementation(() => new Promise((resolve) => { answer = resolve; })),
     getMaterial: vi.fn(),
   };
   const { result } = renderHook(() => useMaterialUpload(api));
 
-  act(() => { result.current.upload(FILE); });
+  act(() => { void result.current.upload(FILE); });
   expect(result.current.uploading).toBe(true);
 
   await act(async () => { answer(READY); });
@@ -116,7 +120,7 @@ test('a processing document is polled until it is ready, then polling stops', as
 
   await nextPoll();
   expect(api.getMaterial).toHaveBeenCalledWith(7);
-  expect(result.current.material.stage).toBe('reading');
+  expect(result.current.material?.stage).toBe('reading');
 
   await nextPoll();
   expect(result.current.material).toEqual(READY);
@@ -135,14 +139,14 @@ test('a file already processed is never polled', async () => {
 });
 
 test('a failed document stops polling and keeps its message', async () => {
-  const failed = { id: 7, status: 'failed', error: 'It failed.' };
+  const failed = makeMaterial({ status: 'failed', error: 'It failed.' });
   const { api, result } = setUp({ polls: [failed] });
 
   await start(result);
   await nextPoll();
   await nextPoll();
 
-  expect(result.current.material.error).toBe('It failed.');
+  expect(result.current.material?.error).toBe('It failed.');
   expect(api.getMaterial).toHaveBeenCalledTimes(1);
 });
 
@@ -193,19 +197,19 @@ test('reset stops polling and forgets the file', async () => {
 });
 
 test('an answer to an old upload is ignored after a new one starts', async () => {
-  const answers = [];
+  const answers: ((material: Material) => void)[] = [];
   const api = {
-    upload: vi.fn(() => new Promise((resolve) => { answers.push(resolve); })),
+    upload: vi.fn().mockImplementation(() => new Promise((resolve) => { answers.push(resolve); })),
     getMaterial: vi.fn(),
   };
   const { result } = renderHook(() => useMaterialUpload(api));
 
-  act(() => { result.current.upload(FILE); });
-  act(() => { result.current.upload(new File(['ATP'], 'other.txt')); });
+  act(() => { void result.current.upload(FILE); });
+  act(() => { void result.current.upload(new File(['ATP'], 'other.txt')); });
   await act(async () => { answers[1]({ ...READY, id: 2 }); });
   await act(async () => { answers[0]({ ...READY, id: 1 }); });
 
-  expect(result.current.material.id).toBe(2);
+  expect(result.current.material?.id).toBe(2);
 });
 
 test('polling stops when the page goes away', async () => {
@@ -218,7 +222,7 @@ test('polling stops when the page goes away', async () => {
   expect(api.getMaterial).not.toHaveBeenCalled();
 });
 
-test.each([
+test.each<[boolean, Material | null, string]>([
   [true, null, 'Uploading your file…'],
   [false, processing(), 'Waiting to start…'],
   [false, processing({ stage: 'reading' }), 'Reading your file…'],

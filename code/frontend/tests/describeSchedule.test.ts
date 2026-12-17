@@ -8,15 +8,16 @@
 // Human role: acceptance examples, direction, and review by Nurzat Mukhamedali.
 
 import { expect, test } from 'vitest';
+import type { Card, DueCounts } from '../src/api/types';
 import { describeDueCounts, describeSchedule } from '../src/study/describeSchedule';
 
 // A fixed clock, so the labels don't depend on when the test runs.
 const NOW = Date.parse('2026-10-01T14:00:00Z');
-const at = (seconds) => new Date(NOW + seconds * 1000).toISOString();
+const at = (seconds: number) => new Date(NOW + seconds * 1000).toISOString();
 const MINUTE = 60;
 const DAY = 86_400;
 
-test.each([
+test.each<[string, Pick<Card, 'state' | 'due_at'>, string]>([
   ['a new card', { state: 'new', due_at: null }, 'New'],
   ['learning, due 2 minutes ago', { state: 'learning', due_at: at(-2 * MINUTE) }, 'Learning · due now'],
   ['learning, due in 330 seconds', { state: 'learning', due_at: at(330) }, 'Learning · in 6m'],
@@ -27,7 +28,7 @@ test.each([
   expect(describeSchedule(card, NOW)).toBe(expected);
 });
 
-test.each([
+test.each<[string, DueCounts | undefined, string | null]>([
   ['undefined (B2 not merged yet)', undefined, null],
   ['some due and some new', { learning: 3, review: 3, new: 3 }, '6 due · 3 new'],
   ['only new', { learning: 0, review: 0, new: 4 }, '4 new'],

@@ -11,15 +11,15 @@
 // Human role: direction and review by Duc Anh Nguyen.
 
 import { afterEach, expect, test, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import ProtectedRoute, { GuestOnlyRoute } from '../src/auth/ProtectedRoute';
+import type { User } from '../src/api/types';
 
-const auth = vi.hoisted(() => ({ user: null, loading: false }));
-vi.mock('../src/auth/AuthContext', () => ({ useAuth: () => auth }));
+const auth = vi.hoisted(() => ({ user: null as Partial<User> | null, loading: false }));
+vi.mock('../src/auth/useAuth', () => ({ useAuth: () => auth }));
 
 afterEach(() => {
-  cleanup();
   Object.assign(auth, { user: null, loading: false });
 });
 
@@ -29,7 +29,7 @@ function LoginPage() {
   return <p>Login page, from {location.state?.from?.pathname ?? 'nowhere'}</p>;
 }
 
-function renderAt(path) {
+function renderAt(path: string) {
   render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>

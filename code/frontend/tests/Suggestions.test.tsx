@@ -1,28 +1,30 @@
 // @vitest-environment jsdom
 
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter, useLocation, useNavigate, type NavigateFunction } from 'react-router-dom';
 import ProblemCardsBanner from '../src/components/ProblemCardsBanner';
 import SuggestionsCard from '../src/components/SuggestionsCard';
 import SuggestionsNotice from '../src/components/SuggestionsNotice';
 import { DeckDetailView } from '../src/pages/DeckDetailPage';
 import { DeckListView } from '../src/pages/DeckListPage';
-import {
-  MAX_POLLS,
-  POLL_MS,
-  SuggestionsContext,
-  SuggestionsProvider,
-  useSuggestions,
-} from '../src/suggestions/SuggestionsContext';
+import { MAX_POLLS, POLL_MS, SuggestionsProvider } from '../src/suggestions/SuggestionsContext';
+import { SuggestionsContext, useSuggestions } from '../src/suggestions/useSuggestions';
+import type { DecksApi } from '../src/api/decks';
+import type { ReadySuggestion, User } from '../src/api/types';
+import { fakeApi } from './fakes';
 
-const auth = vi.hoisted(() => ({ user: { id: 1 }, expireSession: () => {} }));
-vi.mock('../src/auth/AuthContext', () => ({ useAuth: () => auth }));
+const auth = vi.hoisted((): { user: Partial<User> | null; expireSession: () => void } => ({
+  user: { id: 1 },
+  expireSession: () => {},
+}));
+vi.mock('../src/auth/useAuth', () => ({ useAuth: () => auth }));
 
-const api = vi.hoisted(() => ({ getSuggestions: null }));
+const api = vi.hoisted(() => ({ getSuggestions: vi.fn() }));
 vi.mock('../src/api/useApi', () => ({ useApi: () => api }));
 
-const BIOLOGY = { review_id: 3, deck_id: 2, deck_name: 'Biology', card_count: 3 };
+const BIOLOGY: ReadySuggestion = { review_id: 3, deck_id: 2, deck_name: 'Biology', card_count: 3 };
 const NONE = { processing: false, ready: [] };
 const PROCESSING = { processing: true, ready: [] };
 const READY = { processing: false, ready: [BIOLOGY] };
@@ -33,7 +35,6 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  cleanup();
   vi.useRealTimers();
 });
 
@@ -41,7 +42,12 @@ const settle = () => act(() => vi.advanceTimersByTimeAsync(0));
 const tick = (ms = POLL_MS) => act(() => vi.advanceTimersByTimeAsync(ms));
 
 /** Exposes the router and the store, so a test can act like the rest of the app. */
-const controls = {};
+interface ControlsState {
+  navigate: NavigateFunction;
+  pathname: string;
+  store: ReturnType<typeof useSuggestions>;
+}
+const controls = {} as ControlsState; // Controls fills it in on every render
 function Controls() {
   controls.navigate = useNavigate();
   controls.pathname = useLocation().pathname;
@@ -105,7 +111,7 @@ test('changing page checks once', async () => {
   api.getSuggestions = vi.fn().mockResolvedValue(NONE);
   await mount();
 
-  act(() => controls.navigate('/decks/2'));
+  act(() => { void controls.navigate('/decks/2'); });
   await settle();
 
   expect(api.getSuggestions).toHaveBeenCalledTimes(2);
@@ -115,7 +121,7 @@ test('returning to the tab checks once', async () => {
   api.getSuggestions = vi.fn().mockResolvedValue(NONE);
   await mount();
 
-  act(() => globalThis.document.dispatchEvent(new globalThis.Event('visibilitychange')));
+  act(() => { globalThis.document.dispatchEvent(new globalThis.Event('visibilitychange')); });
   await settle();
 
   expect(api.getSuggestions).toHaveBeenCalledTimes(2);
@@ -156,7 +162,7 @@ test('during a study session nothing is checked, and the end of it starts the jo
   await mount('/decks/2/study');
   expect(api.getSuggestions).not.toHaveBeenCalled();
 
-  act(() => controls.store.setSessionDone(true));
+  act(() => { controls.store.setSessionDone(true); });
   await settle();
   expect(api.getSuggestions).toHaveBeenCalledTimes(1);
 
@@ -167,13 +173,13 @@ test('during a study session nothing is checked, and the end of it starts the jo
 test('polling stops during a study session and the notice appears after it', async () => {
   api.getSuggestions = vi.fn().mockResolvedValueOnce(PROCESSING).mockResolvedValue(READY);
   await mount();
-  act(() => controls.navigate('/decks/2/study'));
+  act(() => { void controls.navigate('/decks/2/study'); });
   await tick(POLL_MS * 3);
 
   expect(api.getSuggestions).toHaveBeenCalledTimes(1);
   expect(noticeButton()).toBeNull();
 
-  act(() => controls.navigate('/decks'));
+  act(() => { void controls.navigate('/decks'); });
   await settle();
   expect(noticeButton()).toBeTruthy();
 });
@@ -183,7 +189,7 @@ test('See suggestions opens the review page and closes the notice', async () => 
   await mount();
   await tick();
 
-  fireEvent.click(noticeButton());
+  fireEvent.click(screen.getByRole('button', { name: 'See suggestions' }));
   await settle();
 
   expect(controls.pathname).toBe('/decks/2/problem-cards');
@@ -210,8 +216,12 @@ test('finishing the review removes the suggestion everywhere', async () => {
   expect(controls.store.ready).toEqual([]);
 });
 
-function withSuggestions(ui, ready = [BIOLOGY]) {
-  return <SuggestionsContext.Provider value={{ ready }}>{ui}</SuggestionsContext.Provider>;
+function withSuggestions(ui: ReactNode, ready = [BIOLOGY]) {
+  const value = {
+    processing: false, ready, notice: null, studying: false,
+    refresh: () => Promise.resolve(), dismissNotice: vi.fn(), setSessionDone: vi.fn(),
+  };
+  return <SuggestionsContext.Provider value={value}>{ui}</SuggestionsContext.Provider>;
 }
 
 test('the home card lists each deck and opens its review', () => {
@@ -242,7 +252,7 @@ test('the deck banner shows only for its own deck', () => {
 
 test('the deck list page shows the home card', async () => {
   const deckApi = { listDecks: vi.fn().mockResolvedValue([]) };
-  render(withSuggestions(<DeckListView api={deckApi} onOpenDeck={vi.fn()} onStudyDeck={vi.fn()} onReviewSuggestions={vi.fn()} />));
+  render(withSuggestions(<DeckListView api={fakeApi<DecksApi>(deckApi)} onOpenDeck={vi.fn()} onStudyDeck={vi.fn()} onReviewSuggestions={vi.fn()} />));
   await settle();
 
   expect(screen.getByRole('heading', { name: 'Suggestions for you' })).toBeTruthy();
@@ -253,7 +263,7 @@ test('the deck page shows the banner', async () => {
     getDeck: vi.fn().mockResolvedValue({ id: 2, name: 'Biology', description: null, due_counts: { learning: 0, review: 0, new: 0 } }),
     listCards: vi.fn().mockResolvedValue([]),
   };
-  render(withSuggestions(<DeckDetailView api={deckApi} deckId="2" onBack={vi.fn()} onStudy={vi.fn()}
+  render(withSuggestions(<DeckDetailView api={fakeApi<DecksApi>(deckApi)} deckId="2" onBack={vi.fn()} onStudy={vi.fn()}
     onGenerate={vi.fn()} onReviewProblemCards={vi.fn()} />));
   await settle();
 

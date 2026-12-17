@@ -1,42 +1,15 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { createProblemCardsApi } from '../api/problemCards';
 import { useApi } from '../api/useApi';
 import type { ReadySuggestion } from '../api/types';
-import { useAuth } from '../auth/AuthContext';
+import { useAuth } from '../auth/useAuth';
+import { EMPTY, SuggestionsContext, type Loaded } from './useSuggestions';
 
 // A review's job waits 10 minutes to gather cards, so this outlasts that and the run itself. A
 // review waiting on budget takes hours, so polling then stops until a page change or tab return.
 export const POLL_MS = 30_000;
 export const MAX_POLLS = 30;  // 15 minutes
-
-interface Loaded {
-  processing: boolean;
-  ready: ReadySuggestion[];
-}
-
-interface Suggestions extends Loaded {
-  notice: ReadySuggestion | null; // a review that arrived during this visit
-  studying: boolean;
-  refresh: () => Promise<void>;
-  dismissNotice: () => void;
-  setSessionDone: (done: boolean) => void;
-}
-
-const EMPTY: Loaded = { processing: false, ready: [] };
-const noop = () => undefined;
-
-// The defaults let a page render on its own, as in tests, with no suggestions.
-export const SuggestionsContext = createContext<Suggestions>({
-  ...EMPTY,
-  notice: null,
-  studying: false,
-  refresh: () => Promise.resolve(),
-  dismissNotice: noop,
-  setSessionDone: noop,
-});
-
-export const useSuggestions = () => useContext(SuggestionsContext);
 
 /**
  * One shared store for Problem Cards suggestions, so the notice, the home card and the deck banner

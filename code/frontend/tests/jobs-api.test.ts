@@ -1,22 +1,30 @@
 // Following a background job through server-sent events, with a stand-in EventSource.
 
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import { followJob, pollJob } from '../src/api/jobs';
+import type { JobEvent } from '../src/api/types';
 
 class FakeEventSource {
-  static CLOSED = 2;
+  static readonly CLOSED = 2;
 
-  static last = null;
+  static last: FakeEventSource;
 
-  constructor(url) {
-    this.url = url;
-    this.closed = false;
-    this.readyState = 1;
+  closed = false;
+
+  readyState = 1;
+
+  name = '';
+
+  listener: (message: { data: string }) => void = () => undefined;
+
+  onerror: () => void = () => undefined;
+
+  constructor(readonly url: string) {
     FakeEventSource.last = this;
   }
 
-  addEventListener(name, listener) {
+  addEventListener(name: string, listener: (message: { data: string }) => void) {
     this.name = name;
     this.listener = listener;
   }
@@ -25,37 +33,40 @@ class FakeEventSource {
     this.closed = true;
   }
 
-  send(event) {
+  send(event: JobEvent) {
     this.listener({ data: JSON.stringify(event) });
   }
 }
 
-const follow = (options = {}) => followJob(5, { EventSourceClass: FakeEventSource, ...options });
+// The fake has only the members followJob uses
+const FAKE_CLASS = FakeEventSource as unknown as typeof EventSource;
+const follow = (options: Parameters<typeof followJob>[1] = {}) =>
+  followJob(5, { EventSourceClass: FAKE_CLASS, ...options });
 const noWait = async () => {};
 
 test('without EventSource it rejects as unavailable, so the caller polls', async () => {
-  await assert.rejects(follow({ EventSourceClass: null }), (error) => error.code === 'job_unavailable');
+  await assert.rejects(follow({ EventSourceClass: null }), { code: 'job_unavailable' });
 });
 
 test('polling asks until the job finishes', async () => {
-  const replies = [{ status: 'running' }, { status: 'done', result: { generation_id: 9 } }];
-  const paths = [];
-  const request = async (path) => { paths.push(path); return replies.shift(); };
+  const request = vi.fn()
+    .mockResolvedValueOnce({ status: 'running' })
+    .mockResolvedValueOnce({ status: 'done', result: { generation_id: 9 } });
 
   const job = await pollJob(5, request, noWait);
 
-  assert.deepEqual(paths, ['/api/jobs/5', '/api/jobs/5']);
-  assert.equal(job.result.generation_id, 9);
+  assert.deepEqual(request.mock.calls, [['/api/jobs/5'], ['/api/jobs/5']]);
+  assert.equal(job.result?.generation_id, 9);
 });
 
 test('polling gives up on a job that never finishes', async () => {
-  const request = async () => ({ status: 'queued' });
+  const request = vi.fn().mockResolvedValue({ status: 'queued' });
 
-  await assert.rejects(pollJob(5, request, noWait), (error) => error.code === 'job_unavailable');
+  await assert.rejects(pollJob(5, request, noWait), { code: 'job_unavailable' });
 });
 
 test('it listens on the jobs stream', () => {
-  follow();
+  void follow();
   assert.equal(FakeEventSource.last.url, '/api/jobs/5/events');
   assert.equal(FakeEventSource.last.name, 'status');
 });
@@ -79,7 +90,7 @@ test('a failed job resolves too, since it is an answer and not a lost connection
 });
 
 test('events before the end go to onProgress, and leave the stream open', async () => {
-  const heard = [];
+  const heard: string[] = [];
   const followed = follow({ onProgress: (event) => heard.push(event.status) });
   const source = FakeEventSource.last;
 
@@ -106,7 +117,7 @@ test('a dropped connection keeps waiting, because the browser reconnects', async
 
 test('aborting closes the stream', () => {
   const controller = new AbortController();
-  follow({ signal: controller.signal });
+  void follow({ signal: controller.signal });
 
   controller.abort();
 
@@ -120,6 +131,6 @@ test('a connection the browser gave up on rejects', async () => {
   source.readyState = FakeEventSource.CLOSED;
   source.onerror();
 
-  await assert.rejects(followed, (error) => error.code === 'job_unavailable');
+  await assert.rejects(followed, { code: 'job_unavailable' });
   assert.equal(source.closed, true);
 });

@@ -1,11 +1,10 @@
 // @vitest-environment jsdom
 
-import { afterEach, expect, test, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { expect, test, vi, type Mock } from 'vitest';
+import type { ComponentProps } from 'react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createProblemCardsApi } from '../src/api/problemCards';
 import { ProblemCardsReviewView } from '../src/pages/ProblemCardsReviewPage';
-
-afterEach(cleanup);
 
 const REVIEW = {
   id: 3,
@@ -31,13 +30,13 @@ const REVIEW = {
     ],
   }],
 };
-const apiError = (code, message) => Object.assign(new Error(message), { code });
-const applied = (kind) => ({
+const apiError = (code: string, message: string) => Object.assign(new Error(message), { code });
+const applied = (kind: string | null) => ({
   review: { decisions: [{ card_id: 7, kind, new_card_ids: kind === 'rewrite' ? [8] : [] }] },
   cards: kind === 'rewrite' ? [{ id: 8, front: 'Which molecule?', back: 'ATP' }] : [],
 });
 
-function fakeApi(overrides = {}) {
+function reviewApi(overrides: Partial<Record<'getDeckReview' | 'submitDecisions', Mock>> = {}) {
   return {
     getDeckReview: vi.fn().mockResolvedValue({ review: REVIEW }),
     submitDecisions: vi.fn().mockResolvedValue(applied('rewrite')),
@@ -45,22 +44,22 @@ function fakeApi(overrides = {}) {
   };
 }
 
-async function open(api = fakeApi(), props = {}) {
+async function open(api = reviewApi(), props: Partial<ComponentProps<typeof ProblemCardsReviewView>> = {}) {
   render(<ProblemCardsReviewView api={api} deckId="2" onExit={vi.fn()} {...props} />);
   await screen.findByRole('button', { name: 'Apply my choices' });
   return api;
 }
 
-const radio = (name) => screen.getByRole('radio', { name });
-const applyButton = () => screen.getByRole('button', { name: 'Apply my choices' });
+const radio = (name: string | RegExp) => screen.getByRole<HTMLInputElement>('radio', { name });
+const applyButton = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Apply my choices' });
 
 test('the API calls the three routes', () => {
   const request = vi.fn();
   const api = createProblemCardsApi(request);
 
-  api.getSuggestions();
-  api.getDeckReview(2);
-  api.submitDecisions(3, [{ card_id: 7, option: 0 }]);
+  void api.getSuggestions();
+  void api.getDeckReview(2);
+  void api.submitDecisions(3, [{ card_id: 7, option: 0 }]);
 
   expect(request.mock.calls).toEqual([
     ['/api/problem-cards'],
@@ -88,7 +87,7 @@ test('it says what each option does to the card', async () => {
 });
 
 test('a skipped accuracy check says so', async () => {
-  await open(fakeApi({
+  await open(reviewApi({
     getDeckReview: vi.fn().mockResolvedValue({ review: { ...REVIEW, verification: 'skipped' } }),
   }));
 
@@ -96,7 +95,7 @@ test('a skipped accuracy check says so', async () => {
 });
 
 test('a passed accuracy check shows no warning', async () => {
-  await open(fakeApi({
+  await open(reviewApi({
     getDeckReview: vi.fn().mockResolvedValue({ review: { ...REVIEW, verification: 'passed' } }),
   }));
 
@@ -110,7 +109,7 @@ test('keeping is the default', async () => {
 });
 
 test('with nothing pending it says so', async () => {
-  render(<ProblemCardsReviewView api={fakeApi({ getDeckReview: vi.fn().mockResolvedValue({ review: null }) })}
+  render(<ProblemCardsReviewView api={reviewApi({ getDeckReview: vi.fn().mockResolvedValue({ review: null }) })}
     deckId="2" onExit={vi.fn()} />);
 
   expect(await screen.findByText('There are no suggestions for this deck right now.')).toBeTruthy();
@@ -118,7 +117,7 @@ test('with nothing pending it says so', async () => {
 
 test('applying sends the choice, shows what changed and refreshes the store', async () => {
   const onApplied = vi.fn();
-  const api = await open(fakeApi(), { onApplied });
+  const api = await open(reviewApi(), { onApplied });
 
   fireEvent.click(radio(/Rewrite this card/));
   fireEvent.click(applyButton());
@@ -130,7 +129,7 @@ test('applying sends the choice, shows what changed and refreshes the store', as
 });
 
 test('a card left alone is sent as kept, and the pause is explained', async () => {
-  const api = await open(fakeApi({ submitDecisions: vi.fn().mockResolvedValue(applied(null)) }));
+  const api = await open(reviewApi({ submitDecisions: vi.fn().mockResolvedValue(applied(null)) }));
 
   fireEvent.click(applyButton());
 
@@ -149,7 +148,7 @@ test('going back to keeping a card clears the earlier choice', async () => {
 });
 
 test('removing a card asks first', async () => {
-  const api = await open(fakeApi({ submitDecisions: vi.fn().mockResolvedValue(applied('remove')) }));
+  const api = await open(reviewApi({ submitDecisions: vi.fn().mockResolvedValue(applied('remove')) }));
 
   fireEvent.click(radio(/Remove this card/));
   fireEvent.click(applyButton());
@@ -184,7 +183,7 @@ test('a double click applies once', async () => {
 });
 
 test('a failed apply keeps the choices on screen', async () => {
-  const api = fakeApi({ submitDecisions: vi.fn().mockRejectedValue(apiError('conflict', 'Already completed.')) });
+  const api = reviewApi({ submitDecisions: vi.fn().mockRejectedValue(apiError('conflict', 'Already completed.')) });
   await open(api);
 
   fireEvent.click(radio(/Rewrite this card/));
@@ -195,7 +194,7 @@ test('a failed apply keeps the choices on screen', async () => {
 });
 
 test('a 401 shows no error, because the adapter signs out', async () => {
-  await open(fakeApi({ submitDecisions: vi.fn().mockRejectedValue(apiError('unauthorized', 'Sign in.')) }));
+  await open(reviewApi({ submitDecisions: vi.fn().mockRejectedValue(apiError('unauthorized', 'Sign in.')) }));
 
   fireEvent.click(applyButton());
 
@@ -204,7 +203,7 @@ test('a 401 shows no error, because the adapter signs out', async () => {
 });
 
 test('a failed load shows the error', async () => {
-  render(<ProblemCardsReviewView api={fakeApi({ getDeckReview: vi.fn().mockRejectedValue(apiError('not_found', 'Deck not found')) })}
+  render(<ProblemCardsReviewView api={reviewApi({ getDeckReview: vi.fn().mockRejectedValue(apiError('not_found', 'Deck not found')) })}
     deckId="2" onExit={vi.fn()} />);
 
   expect(await screen.findByRole('alert')).toBeTruthy();

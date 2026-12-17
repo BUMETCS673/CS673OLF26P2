@@ -6,11 +6,9 @@
 //   Unit test creation
 // Human role: plan approval, code review, and hands-on testing by Miles Cameron.
 
-import { afterEach, expect, test } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { expect, test } from 'vitest';
+import { render, screen } from '@testing-library/react';
 import AiBadge from '../src/components/AiBadge';
-
-afterEach(cleanup);
 
 test('the badge reads AI-generated, and its title says who wrote and who accepted the card', () => {
   render(<AiBadge />);

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate, type Location } from "react-router-dom";
 
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "../auth/useAuth";
 import AuthField from "../auth/AuthField";
 import { useFormSubmit, type FieldErrors } from "../hooks/useFormSubmit";
 

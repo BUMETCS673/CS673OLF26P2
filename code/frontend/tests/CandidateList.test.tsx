@@ -9,23 +9,17 @@
 //   Unit test creation
 // Human role: plan review, code review, and CI verification by Duc Anh Nguyen.
 
-import { afterEach, expect, test, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { expect, test, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
 import CandidateList from '../src/components/generate/CandidateList';
+import type { ComponentProps } from 'react';
+import type { Candidate, IndexedGeneration } from '../src/api/types';
+import { makeGeneration } from './fixtures';
 
-afterEach(cleanup);
+const generationWith = (statuses: Candidate['status'][], requested = statuses.length) =>
+  makeGeneration(statuses, { requested_count: requested });
 
-function generationWith(statuses, requested = statuses.length) {
-  return {
-    id: 7, deck_id: 2, mode: 'prompt', requested_count: requested, model: 'fake',
-    created_at: '2026-10-09T14:00:00Z',
-    cards: statuses.map((status, index) => ({
-      index, front: `Sample question ${index + 1}`, back: `Sample answer ${index + 1}`, status,
-    })),
-  };
-}
-
-function renderList(generation, props = {}) {
+function renderList(generation: IndexedGeneration, props: Partial<ComponentProps<typeof CandidateList>> = {}) {
   const callbacks = {
     onAccept: vi.fn(), onReject: vi.fn(), onGenerateMore: vi.fn(), onBackToDeck: vi.fn(),
   };
@@ -33,8 +27,8 @@ function renderList(generation, props = {}) {
   return callbacks;
 }
 
-const button = (name) => screen.getByRole('button', { name });
-const noButton = (name) => expect(screen.queryByRole('button', { name })).toBeNull();
+const button = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name });
+const noButton = (name: string) => expect(screen.queryByRole('button', { name })).toBeNull();
 
 test('three pending cards show their text, the count, and both bulk buttons', () => {
   renderList(generationWith(['pending', 'pending', 'pending']));
@@ -126,13 +120,12 @@ test('with nothing pending it counts what was added and offers the way out', () 
   noButton('Reject all');
 });
 
-test('the summary says "1 card added" and "No cards added"', () => {
-  renderList(generationWith(['accepted', 'rejected']));
-  expect(screen.getByText('1 card added')).toBeTruthy();
-  cleanup();
-
-  renderList(generationWith(['rejected', 'rejected']));
-  expect(screen.getByText('No cards added')).toBeTruthy();
+test.each([
+  [['accepted', 'rejected'], '1 card added'],
+  [['rejected', 'rejected'], 'No cards added'],
+] as const)('the summary for %j says "%s"', (statuses, summary) => {
+  renderList(generationWith([...statuses]));
+  expect(screen.getByText(summary)).toBeTruthy();
 });
 
 test('Back to deck and Generate more call their callbacks', () => {
@@ -147,7 +140,7 @@ test('Back to deck and Generate more call their callbacks', () => {
 test('while busy every button is disabled', () => {
   const { onAccept } = renderList(generationWith(['pending', 'pending']), { busy: true });
 
-  for (const b of screen.getAllByRole('button')) expect(b.disabled).toBe(true);
+  for (const b of screen.getAllByRole<HTMLButtonElement>('button')) expect(b.disabled).toBe(true);
   fireEvent.click(button('Accept all'));
   expect(onAccept).not.toHaveBeenCalled();
 });

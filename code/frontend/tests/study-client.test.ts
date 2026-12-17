@@ -8,22 +8,10 @@ import { afterEach, test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import { createStudyApi } from '../src/api/study';
 import { createAuthenticatedApi } from '../src/api/request';
+import { apiError, json, mockFetch, sentJson } from './fakes';
 
 // Each test replaces fetch with a spy; put the real one back afterwards.
 afterEach(() => { vi.restoreAllMocks(); });
-
-const json = (body, status = 200) => new Response(JSON.stringify(body), { status });
-const apiError = (status, code, message) => json({ error: { code, message } }, status);
-
-/** Replaces fetch with `respond`, and returns the list each call is recorded in. */
-function mockFetch(respond) {
-  const calls = [];
-  vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, options) => {
-    calls.push({ url, ...options });
-    return respond(url, options);
-  });
-  return calls;
-}
 
 test('getDueCards is a GET to /api/decks/:id/due with the session cookie', async () => {
   const due = { learning: [], review: [], new: [{ id: 9, state: 'new', due_at: null }] };
@@ -46,8 +34,8 @@ test('reviewCard is a POST to /api/cards/:id/review with the rating as JSON', as
   assert.equal(calls[0].url, '/api/cards/9/review');
   assert.equal(calls[0].method, 'POST');
   assert.equal(calls[0].credentials, 'include');
-  assert.equal(calls[0].headers['Content-Type'], 'application/json');
-  assert.deepEqual(JSON.parse(calls[0].body), { rating: 'good' });
+  assert.equal(calls[0].headers?.['Content-Type'], 'application/json');
+  assert.deepEqual(sentJson(calls[0]), { rating: 'good' });
 });
 
 test('a 409 rejects with code conflict and keeps the learner signed in', async () => {

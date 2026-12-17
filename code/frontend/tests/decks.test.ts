@@ -1,10 +1,10 @@
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import { createDecksApi } from '../src/api/decks';
 
 test('all nine operations use the agreed API paths, methods and bodies', async () => {
-  const calls = [];
-  const api = createDecksApi(async (...args) => { calls.push(args); });
+  const request = vi.fn();
+  const api = createDecksApi(request);
   await api.listDecks();
   await api.createDeck({ name: 'Spanish' });
   await api.getDeck(3);
@@ -14,7 +14,7 @@ test('all nine operations use the agreed API paths, methods and bodies', async (
   await api.createCard(3, { front: 'hola', back: 'hello' });
   await api.updateCard(9, { back: 'hi' });
   await api.deleteCard(9);
-  assert.deepEqual(calls, [
+  assert.deepEqual(request.mock.calls, [
     ['/api/decks'],
     ['/api/decks', { method: 'POST', body: { name: 'Spanish' } }],
     ['/api/decks/3'],
@@ -29,7 +29,7 @@ test('all nine operations use the agreed API paths, methods and bodies', async (
 
 test('API adapter preserves server errors and empty delete responses', async () => {
   const expired = Object.assign(new Error('Authentication required.'), { code: 'unauthorized' });
-  const api = createDecksApi(async () => { throw expired; });
+  const api = createDecksApi(vi.fn().mockRejectedValue(expired));
   await assert.rejects(api.listDecks(), (error) => error === expired);
-  assert.equal(await createDecksApi(async () => undefined).deleteCard(1), undefined);
+  assert.equal(await createDecksApi(vi.fn().mockResolvedValue(undefined)).deleteCard(1), undefined);
 });

@@ -9,35 +9,34 @@
 //   Unit test creation
 // Human role: direction and review by Duc Anh Nguyen.
 
-import { afterEach, expect, test, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { expect, test, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { DeckDetailView } from '../src/pages/DeckDetailPage';
-
-// We import Vitest's functions rather than turning on its globals, so React Testing
-// Library can't find afterEach to clean up on its own.
-afterEach(cleanup);
+import type { Card } from '../src/api/types';
 
 const DECK = { id: 2, name: 'Travel Spanish', description: 'English → Spanish', due_counts: { learning: 0, review: 0, new: 0 } };
 const BEACH = { id: 7, deck_id: 2, front: 'la playa', back: 'the beach' };
-const apiError = (code, message) => Object.assign(new Error(message), { code });
+const apiError = (code: string, message: string) => Object.assign(new Error(message), { code });
 
-function fakeApi(cards = [BEACH]) {
+function decksApi(cards: Partial<Card>[] = [BEACH]) {
   return {
     getDeck: vi.fn().mockResolvedValue(DECK),
     listCards: vi.fn().mockResolvedValue(cards),
-    createCard: vi.fn(async (deckId, body) => ({ id: 8, deck_id: deckId, ...body })),
-    updateCard: vi.fn(async (id, body) => ({ ...BEACH, ...body })),
+    createCard: vi.fn().mockImplementation(async (deckId, body) => ({ id: 8, deck_id: deckId, ...body })),
+    updateCard: vi.fn().mockImplementation(async (id, body) => ({ ...BEACH, ...body })),
     deleteCard: vi.fn().mockResolvedValue(null),
+    reportCard: vi.fn(),
   };
 }
 
-function renderDetail({ api = fakeApi(), startAdding = false } = {}) {
+function renderDetail({ api = decksApi(), startAdding = false } = {}) {
   const onBack = vi.fn();
-  render(<DeckDetailView api={api} deckId="2" onBack={onBack} startAdding={startAdding} />);
+  render(<DeckDetailView api={api} deckId="2" onBack={onBack} onStudy={vi.fn()} onGenerate={vi.fn()}
+    onReviewProblemCards={vi.fn()} startAdding={startAdding} />);
   return { api, onBack };
 }
 
-const type = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
 test('shows the deck, its description, how many cards, and each card', async () => {
   const { api } = renderDetail();
@@ -53,7 +52,7 @@ test('shows the deck, its description, how many cards, and each card', async () 
 });
 
 test('a deck that does not exist says so', async () => {
-  const api = fakeApi();
+  const api = decksApi();
   api.getDeck.mockRejectedValue(apiError('not_found', 'Deck not found.'));
   renderDetail({ api });
 
@@ -62,7 +61,7 @@ test('a deck that does not exist says so', async () => {
 });
 
 test('any other failure shows the message, and Try again loads again', async () => {
-  const api = fakeApi();
+  const api = decksApi();
   api.listCards.mockRejectedValueOnce(apiError('network_error', "Can't reach the server."));
   renderDetail({ api });
 
@@ -82,14 +81,14 @@ test('← All decks goes back', async () => {
 });
 
 test('an empty deck says so', async () => {
-  renderDetail({ api: fakeApi([]) });
+  renderDetail({ api: decksApi([]) });
 
   expect(await screen.findByRole('heading', { name: 'This deck is empty' })).toBeTruthy();
   expect(screen.getByText('Your deck · 0 cards')).toBeTruthy();
 });
 
 test('+ Add card saves a card, adds it to the list, and keeps the form open for the next', async () => {
-  const { api } = renderDetail({ api: fakeApi([]) });
+  const { api } = renderDetail({ api: decksApi([]) });
 
   fireEvent.click(await screen.findByRole('button', { name: '+ Add card' }));
   expect(screen.getByRole('heading', { name: 'What do you want to remember?' })).toBeTruthy();
@@ -102,14 +101,14 @@ test('+ Add card saves a card, adds it to the list, and keeps the form open for 
   expect(saved.map((node) => node.getAttribute('role'))).toEqual(['status', null]);
   expect(api.createCard).toHaveBeenCalledWith(2, { front: 'el mapa', back: 'the map' });
   expect(screen.getByText('Your deck · 1 card')).toBeTruthy();
-  expect(screen.getByLabelText('Front').value).toBe('');
+  expect(screen.getByLabelText<HTMLTextAreaElement>('Front').value).toBe('');
 
   fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
   expect(screen.queryByRole('heading', { name: 'Add to your collection' })).toBeNull();
 });
 
 test('a new deck opens with the composer, and Finish for now goes back', async () => {
-  const { onBack } = renderDetail({ api: fakeApi([]), startAdding: true });
+  const { onBack } = renderDetail({ api: decksApi([]), startAdding: true });
 
   expect(await screen.findByRole('heading', { name: 'What do you want to remember?' })).toBeTruthy();
   expect(screen.queryByRole('button', { name: '+ Add card' })).toBeNull();
@@ -147,7 +146,7 @@ test('deleting a card asks first, then removes it', async () => {
 
 test('on /decks/2, clicking "Generate with AI" goes to /decks/2/generate', async () => {
   vi.resetModules();
-  const api = fakeApi([]);
+  const api = decksApi([]);
   vi.doMock('../src/api/useApi', () => ({ useApi: () => api }));
   const { default: DeckDetailPage } = await import('../src/pages/DeckDetailPage');
   const { MemoryRouter, Route, Routes } = await import('react-router-dom');

@@ -2,18 +2,17 @@
 //
 // The OAuth consent page, with a fake API and a fake redirect.
 
-import { afterEach, expect, test, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { expect, test, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { ConsentView } from '../src/pages/ConsentPage';
-import { createOAuthApi } from '../src/api/oauth';
-
-afterEach(cleanup);
+import { createOAuthApi, type OAuthApi } from '../src/api/oauth';
+import { fakeApi } from './fakes';
 
 const CONSENT = { client_name: 'Claude', redirect_host: 'claude.ai' };
 
-function renderView(api) {
+function mountView(api: Partial<OAuthApi>) {
   const leave = vi.fn();
-  render(<ConsentView api={api} requestId="abc" leave={leave} />);
+  render(<ConsentView api={fakeApi(api)} requestId="abc" leave={leave} />);
   return leave;
 }
 
@@ -35,7 +34,7 @@ test.each([['Allow', true], ['Deny', false]])('%s sends the answer and goes back
     getConsent: vi.fn().mockResolvedValue(CONSENT),
     decide: vi.fn().mockResolvedValue({ redirect_url: 'https://claude.ai/callback?code=x' }),
   };
-  const leave = renderView(api);
+  const leave = mountView(api);
 
   expect(await screen.findByText('Allow Claude to use your Cadence account?')).toBeTruthy();
   expect(screen.getByText(/back to claude\.ai/)).toBeTruthy();
@@ -47,7 +46,7 @@ test.each([['Allow', true], ['Deny', false]])('%s sends the answer and goes back
 
 test('an expired request says so', async () => {
   const api = { getConsent: vi.fn().mockRejectedValue(new Error('This sign-in request has expired.')) };
-  renderView(api);
+  mountView(api);
 
   expect((await screen.findByRole('alert')).textContent).toBe('This sign-in request has expired.');
 });
@@ -57,12 +56,12 @@ test('a failed answer shows an error and lets the user try again', async () => {
     getConsent: vi.fn().mockResolvedValue(CONSENT),
     decide: vi.fn().mockRejectedValue(new Error('Network down')),
   };
-  const leave = renderView(api);
+  const leave = mountView(api);
   await screen.findByText('Allow Claude to use your Cadence account?');
 
   fireEvent.click(screen.getByRole('button', { name: 'Allow' }));
 
   expect((await screen.findByRole('alert')).textContent).toBe('Network down');
-  expect(screen.getByRole('button', { name: 'Allow' }).disabled).toBe(false);
+  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Allow' }).disabled).toBe(false);
   expect(leave).not.toHaveBeenCalled();
 });

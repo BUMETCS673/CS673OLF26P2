@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 
-import { afterEach, expect, test, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { createTutorApi } from '../src/api/tutor';
+import { expect, test, vi, type Mock } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { createTutorApi, type TutorApi } from '../src/api/tutor';
+import type { DecksApi } from '../src/api/decks';
+import { fakeApi } from './fakes';
 import { DeckDetailView } from '../src/pages/DeckDetailPage';
 import { TutorView } from '../src/pages/TutorPage';
-
-afterEach(cleanup);
 
 const EMPTY = { enabled: true, status: 'idle', messages: [], proposal: null };
 const CHAT = {
@@ -21,9 +21,9 @@ const PROPOSAL = {
   verification: 'passed',
   cards: [{ front: 'Which cycle?', back: 'Krebs cycle' }],
 };
-const apiError = (code, message) => Object.assign(new Error(message), { code });
+const apiError = (code: string, message: string) => Object.assign(new Error(message), { code });
 
-function fakeApi(overrides = {}) {
+function tutorApi(overrides: Partial<Record<keyof TutorApi, Mock>> = {}) {
   return {
     getTutor: vi.fn().mockResolvedValue(EMPTY),
     sendMessage: vi.fn().mockResolvedValue(CHAT),
@@ -33,23 +33,23 @@ function fakeApi(overrides = {}) {
   };
 }
 
-async function open(api = fakeApi()) {
+async function open(api = tutorApi()) {
   render(<TutorView api={api} deckId="2" onExit={vi.fn()} />);
   await screen.findByRole('heading', { name: 'Ask about this deck' });
   return api;
 }
 
-const input = () => screen.getByLabelText('Your message');
-const type = (text) => fireEvent.change(input(), { target: { value: text } });
-const button = (name) => screen.getByRole('button', { name });
+const input = () => screen.getByLabelText<HTMLTextAreaElement>('Your message');
+const type = (text: string) => fireEvent.change(input(), { target: { value: text } });
+const button = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name });
 
 test('the API calls the read, decide and reset routes', () => {
   const request = vi.fn();
   const api = createTutorApi(request);
 
-  api.getTutor(2);
-  api.decideProposal(2, 'p', true);
-  api.resetTutor(2);
+  void api.getTutor(2);
+  void api.decideProposal(2, 'p', true);
+  void api.resetTutor(2);
 
   expect(request.mock.calls).toEqual([
     ['/api/decks/2/tutor'],
@@ -59,7 +59,7 @@ test('the API calls the read, decide and reset routes', () => {
 });
 
 // The message route answers with a job, and the chat is read once the job is done
-const jobRequest = () => vi.fn(async (path) => (path.endsWith('/messages') ? { job_id: 7 } : CHAT));
+const jobRequest = () => vi.fn().mockImplementation(async (path) => (path.endsWith('/messages') ? { job_id: 7 } : CHAT));
 
 test('sending a message follows its job, then reads the chat', async () => {
   const request = jobRequest();
@@ -103,9 +103,9 @@ test('an empty chat explains itself, and warns about privacy', async () => {
 });
 
 test('sending shows the message right away, then the reply', async () => {
-  let finish;
-  const api = await open(fakeApi({
-    sendMessage: vi.fn(() => new Promise((resolve) => { finish = resolve; })),
+  let finish: (view: unknown) => void = () => undefined;
+  const api = await open(tutorApi({
+    sendMessage: vi.fn().mockImplementation(() => new Promise((resolve) => { finish = resolve; })),
   }));
 
   type('Where does it happen?');
@@ -149,7 +149,7 @@ test('a double click sends once', async () => {
 });
 
 test('a failed send shows the error and puts the text back', async () => {
-  await open(fakeApi({ sendMessage: vi.fn().mockRejectedValue(apiError('rate_limited', 'Try later.')) }));
+  await open(tutorApi({ sendMessage: vi.fn().mockRejectedValue(apiError('rate_limited', 'Try later.')) }));
 
   type('Hello');
   fireEvent.click(button('Send'));
@@ -159,7 +159,7 @@ test('a failed send shows the error and puts the text back', async () => {
 });
 
 test('a 401 shows no error, because the adapter signs out', async () => {
-  await open(fakeApi({ sendMessage: vi.fn().mockRejectedValue(apiError('unauthorized', 'Sign in.')) }));
+  await open(tutorApi({ sendMessage: vi.fn().mockRejectedValue(apiError('unauthorized', 'Sign in.')) }));
 
   type('Hello');
   fireEvent.click(button('Send'));
@@ -170,7 +170,7 @@ test('a 401 shows no error, because the adapter signs out', async () => {
 
 test('text from the model shows as plain text, not markup', async () => {
   const text = '<img src=x onerror="alert(1)"> **bold**';
-  await open(fakeApi({
+  await open(tutorApi({
     getTutor: vi.fn().mockResolvedValue({ ...EMPTY, messages: [{ role: 'tutor', text, error: false }] }),
   }));
 
@@ -179,7 +179,7 @@ test('text from the model shows as plain text, not markup', async () => {
 });
 
 test('a proposal blocks new messages until the learner decides', async () => {
-  await open(fakeApi({ getTutor: vi.fn().mockResolvedValue({ ...CHAT, proposal: PROPOSAL }) }));
+  await open(tutorApi({ getTutor: vi.fn().mockResolvedValue({ ...CHAT, proposal: PROPOSAL }) }));
 
   expect(screen.getByText('Which cycle? → Krebs cycle')).toBeTruthy();
   expect(input().disabled).toBe(true);
@@ -187,7 +187,7 @@ test('a proposal blocks new messages until the learner decides', async () => {
 });
 
 test.each([['Add to deck', true], ['No thanks', false]])('%s sends the proposal id', async (name, accept) => {
-  const api = await open(fakeApi({ getTutor: vi.fn().mockResolvedValue({ ...CHAT, proposal: PROPOSAL }) }));
+  const api = await open(tutorApi({ getTutor: vi.fn().mockResolvedValue({ ...CHAT, proposal: PROPOSAL }) }));
 
   fireEvent.click(button(name));
 
@@ -197,14 +197,14 @@ test.each([['Add to deck', true], ['No thanks', false]])('%s sends the proposal 
 
 test('a skipped accuracy check says so', async () => {
   const proposal = { ...PROPOSAL, verification: 'skipped' };
-  await open(fakeApi({ getTutor: vi.fn().mockResolvedValue({ ...CHAT, proposal }) }));
+  await open(tutorApi({ getTutor: vi.fn().mockResolvedValue({ ...CHAT, proposal }) }));
 
   expect(screen.getByText(/accuracy check didn't run/)).toBeTruthy();
 });
 
 test('resetting asks first, then clears the chat', async () => {
   const getTutor = vi.fn().mockResolvedValueOnce(CHAT).mockResolvedValue(EMPTY);
-  const api = await open(fakeApi({ getTutor }));
+  const api = await open(tutorApi({ getTutor }));
 
   fireEvent.click(button('Reset chat'));
   expect(api.resetTutor).not.toHaveBeenCalled();
@@ -215,14 +215,14 @@ test('resetting asks first, then clears the chat', async () => {
 });
 
 test('turned off, it says so and blocks sending', async () => {
-  await open(fakeApi({ getTutor: vi.fn().mockResolvedValue({ ...EMPTY, enabled: false }) }));
+  await open(tutorApi({ getTutor: vi.fn().mockResolvedValue({ ...EMPTY, enabled: false }) }));
 
   expect(screen.getByText("The tutor isn't available right now.")).toBeTruthy();
   expect(input().disabled).toBe(true);
 });
 
 test('a failed load shows the error', async () => {
-  render(<TutorView api={fakeApi({ getTutor: vi.fn().mockRejectedValue(apiError('not_found', 'Deck not found')) })}
+  render(<TutorView api={tutorApi({ getTutor: vi.fn().mockRejectedValue(apiError('not_found', 'Deck not found')) })}
     deckId="2" onExit={vi.fn()} />);
 
   expect(await screen.findByRole('alert')).toBeTruthy();
@@ -234,8 +234,8 @@ test('the deck page opens the tutor', async () => {
     getDeck: vi.fn().mockResolvedValue({ id: 2, name: 'Biology', description: null, due_counts: { learning: 0, review: 0, new: 0 } }),
     listCards: vi.fn().mockResolvedValue([]),
   };
-  render(<DeckDetailView api={api} deckId="2" onBack={vi.fn()} onStudy={vi.fn()} onGenerate={vi.fn()}
-    onAskTutor={onAskTutor} />);
+  render(<DeckDetailView api={fakeApi<DecksApi>(api)} deckId="2" onBack={vi.fn()} onStudy={vi.fn()} onGenerate={vi.fn()}
+    onReviewProblemCards={vi.fn()} onAskTutor={onAskTutor} />);
 
   fireEvent.click(await screen.findByRole('button', { name: 'Ask tutor' }));
   expect(onAskTutor).toHaveBeenCalled();

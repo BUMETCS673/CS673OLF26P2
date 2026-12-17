@@ -9,19 +9,17 @@
 //   Unit test creation
 // Human role: direction and review by Duc Anh Nguyen.
 
-import { afterEach, expect, test, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { expect, test, vi, type Mock } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import LoginPage from '../src/pages/LoginPage';
 
-const auth = vi.hoisted(() => ({ login: null }));
-vi.mock('../src/auth/AuthContext', () => ({ useAuth: () => auth }));
+const auth = vi.hoisted(() => ({ login: null as Mock | null }));
+vi.mock('../src/auth/useAuth', () => ({ useAuth: () => auth }));
 
-afterEach(cleanup);
+const apiError = (code: string, message: string, field?: string) => Object.assign(new Error(message), { code, field });
 
-const apiError = (code, message, field) => Object.assign(new Error(message), { code, field });
-
-function renderLogin({ login = vi.fn().mockResolvedValue({ id: 1 }), from } = {}) {
+function mountLogin({ login = vi.fn().mockResolvedValue({ id: 1 }), from }: { login?: Mock; from?: string } = {}) {
   auth.login = login;
   render(
     <MemoryRouter initialEntries={[{ pathname: '/login', state: from ? { from: { pathname: from } } : null }]}>
@@ -36,7 +34,7 @@ function renderLogin({ login = vi.fn().mockResolvedValue({ id: 1 }), from } = {}
   return login;
 }
 
-const type = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 const signIn = () => fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 
 function fillIn(email = 'demo@cadence.local', password = 'demo1234') {
@@ -45,7 +43,7 @@ function fillIn(email = 'demo@cadence.local', password = 'demo1234') {
 }
 
 test('both fields are required, and nothing is sent without them', () => {
-  const login = renderLogin();
+  const login = mountLogin();
 
   signIn();
 
@@ -56,7 +54,7 @@ test('both fields are required, and nothing is sent without them', () => {
 });
 
 test("a short password is still sent: login doesn't check its length, on purpose", () => {
-  const login = renderLogin();
+  const login = mountLogin();
 
   fillIn('demo@cadence.local', 'abc');
   signIn();
@@ -65,7 +63,7 @@ test("a short password is still sent: login doesn't check its length, on purpose
 });
 
 test('signing in sends the trimmed email and goes to the deck list', async () => {
-  const login = renderLogin();
+  const login = mountLogin();
 
   fillIn('  demo@cadence.local ', 'demo1234');
   signIn();
@@ -75,7 +73,7 @@ test('signing in sends the trimmed email and goes to the deck list', async () =>
 });
 
 test('after being sent here from a deck, signing in goes back to that deck', async () => {
-  renderLogin({ from: '/decks/2' });
+  mountLogin({ from: '/decks/2' });
 
   fillIn();
   signIn();
@@ -84,29 +82,29 @@ test('after being sent here from a deck, signing in goes back to that deck', asy
 });
 
 test('while signing in, the form is disabled and says so', () => {
-  renderLogin({ login: vi.fn(() => new Promise(() => {})) });
+  mountLogin({ login: vi.fn().mockReturnValue(new Promise(() => {})) });
 
   fillIn();
   signIn();
 
-  expect(screen.getByRole('button', { name: 'Signing in…' }).disabled).toBe(true);
-  expect(screen.getByLabelText('Email').disabled).toBe(true);
-  expect(screen.getByLabelText('Password').disabled).toBe(true);
+  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Signing in…' }).disabled).toBe(true);
+  expect(screen.getByLabelText<HTMLInputElement>('Email').disabled).toBe(true);
+  expect(screen.getByLabelText<HTMLInputElement>('Password').disabled).toBe(true);
 });
 
 test("wrong credentials show the server's message and keep you on the page", async () => {
-  renderLogin({ login: vi.fn().mockRejectedValue(apiError('unauthorized', 'Wrong email or password.')) });
+  mountLogin({ login: vi.fn().mockRejectedValue(apiError('unauthorized', 'Wrong email or password.')) });
 
   fillIn();
   signIn();
 
   expect((await screen.findByRole('alert')).textContent).toBe('Wrong email or password.');
-  expect(screen.getByRole('button', { name: 'Sign in' }).disabled).toBe(false);
-  expect(screen.getByLabelText('Email').value).toBe('demo@cadence.local');
+  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Sign in' }).disabled).toBe(false);
+  expect(screen.getByLabelText<HTMLInputElement>('Email').value).toBe('demo@cadence.local');
 });
 
 test('a validation error for one field shows next to that field, not as a banner', async () => {
-  renderLogin({ login: vi.fn().mockRejectedValue(apiError('validation_error', 'Email is too long.', 'email')) });
+  mountLogin({ login: vi.fn().mockRejectedValue(apiError('validation_error', 'Email is too long.', 'email')) });
 
   fillIn();
   signIn();
@@ -116,7 +114,7 @@ test('a validation error for one field shows next to that field, not as a banner
 });
 
 test('Create an account links to the signup page', () => {
-  renderLogin();
+  mountLogin();
 
   fireEvent.click(screen.getByRole('link', { name: 'Create an account' }));
 

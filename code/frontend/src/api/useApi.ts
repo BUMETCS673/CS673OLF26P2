@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { useAuth } from '../auth/AuthContext';
+import { useAuth } from '../auth/useAuth';
 import { createAuthenticatedApi, type Request } from './request';
 
 // One API client per page, signed out on a 401. Pass a module-level factory such as

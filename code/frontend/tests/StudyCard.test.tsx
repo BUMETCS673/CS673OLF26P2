@@ -8,15 +8,12 @@
 //   Unit test creation
 // Human role: plan approval, code review, and hands-on testing by Miles Cameron.
 
-import { afterEach, expect, test } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { expect, test } from 'vitest';
+import { render, screen } from '@testing-library/react';
 import StudyCard from '../src/components/study/StudyCard';
+import { makeStudyCard } from './fixtures';
 
-// We import Vitest's functions rather than turning on its globals, so React Testing
-// Library can't find afterEach to clean up on its own.
-afterEach(cleanup);
-
-const card = { id: 9, front: 'the suitcase', back: 'la maleta', state: 'learning' };
+const card = makeStudyCard({ id: 9, front: 'the suitcase', back: 'la maleta', state: 'learning' });
 
 test('not revealed: the front is visible, and the back is not in the DOM', () => {
   render(<StudyCard card={card} revealed={false} />);
@@ -36,7 +33,7 @@ test('a badge names the card state', () => {
   const { rerender } = render(<StudyCard card={card} revealed={false} />);
   expect(screen.getByText('Learning')).toBeTruthy();
 
-  for (const [state, label] of [['new', 'New'], ['relearning', 'Relearning'], ['review', 'Review']]) {
+  for (const [state, label] of ([['new', 'New'], ['relearning', 'Relearning'], ['review', 'Review']] as const)) {
     rerender(<StudyCard card={{ ...card, state }} revealed={false} />);
     expect(screen.getByText(label)).toBeTruthy();
   }

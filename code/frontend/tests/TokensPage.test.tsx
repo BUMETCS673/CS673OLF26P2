@@ -2,19 +2,18 @@
 //
 // The access tokens page with a fake API in place of fetch.
 
-import { afterEach, expect, test, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { TokensView, claudeCodeCommand, mcpConfig } from '../src/pages/TokensPage';
-import { createTokensApi } from '../src/api/tokens';
-
-// Vitest's globals are off and React Testing Library can't find afterEach by itself.
-afterEach(cleanup);
+import { expect, test, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { TokensView } from '../src/pages/TokensPage';
+import { claudeCodeCommand, mcpConfig } from '../src/mcpSetup';
+import { createTokensApi, type TokensApi } from '../src/api/tokens';
+import { fakeApi } from './fakes';
 
 const URL = 'https://cadence.example/api/mcp';
 const CLI = { id: 1, name: 'CLI', created_at: '2026-11-01T00:00:00Z', last_used_at: null };
 
-function renderView(api) {
-  render(<TokensView api={api} serverUrl={URL} />);
+function renderView(api: Partial<TokensApi>) {
+  render(<TokensView api={fakeApi(api)} serverUrl={URL} />);
 }
 
 test('the API client calls the token routes', async () => {

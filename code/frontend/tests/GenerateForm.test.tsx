@@ -12,15 +12,16 @@
 // Human role: plan approval, code review, and hands-on testing by Miles Cameron.
 
 import { afterEach, expect, test, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import type { ComponentProps } from 'react';
 import GenerateForm from '../src/components/generate/GenerateForm';
 
+type FormProps = ComponentProps<typeof GenerateForm>;
+
 afterEach(() => {
-  cleanup();
   vi.restoreAllMocks();
 });
 
-const DECK = { id: 2, name: 'Travel Spanish', description: null, card_count: 12 };
 const COUNT_RANGE = 'Choose between 1 and 25 cards.';
 const PRIVACY = "Your prompt or file is sent to Google Gemini. Don't include personal or confidential information.";
 
@@ -30,21 +31,21 @@ const MATERIAL = {
 };
 const QUESTION = 'What do you want to focus on?';
 
-function renderForm(props = {}, uploaded = MATERIAL) {
+function renderForm(props: Partial<FormProps> = {}, uploaded: object = MATERIAL) {
   const onGenerate = vi.fn().mockResolvedValue(undefined);
   const materialsApi = {
     upload: vi.fn().mockResolvedValue(uploaded),
     getMaterial: vi.fn().mockResolvedValue(uploaded),
   };
-  render(<GenerateForm deck={DECK} busy={false} error={null} onGenerate={onGenerate}
+  render(<GenerateForm busy={false} error={null} onGenerate={onGenerate} onSuggest={vi.fn()}
     materialsApi={materialsApi} {...props} />);
-  return { onGenerate: props.onGenerate ?? onGenerate, materialsApi };
+  return { onGenerate, materialsApi };
 }
 
-const radio = (name) => screen.getByRole('radio', { name });
-const generateButton = () => screen.getByRole('button', { name: 'Generate' });
+const radio = (name: string) => screen.getByRole<HTMLInputElement>('radio', { name });
+const generateButton = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Generate' });
 const generate = () => fireEvent.click(generateButton());
-const fill = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 const FILE = new File(['Cells divide.'], 'notes.pdf');
 
 function chooseFile(file = FILE) {
@@ -69,7 +70,7 @@ test('it starts on Write a prompt, with two modes, 10 cards and a Topic box', ()
   expect(screen.getAllByRole('radio')).toHaveLength(2);
   expect(radio('Write a prompt').checked).toBe(true);
   expect(radio('Upload a file').checked).toBe(false);
-  expect(screen.getByLabelText('How many cards?').value).toBe('10');
+  expect(screen.getByLabelText<HTMLInputElement>('How many cards?').value).toBe('10');
   expect(screen.getByLabelText('Topic')).toBeTruthy();
   expect(screen.queryByLabelText('File')).toBeNull();
 });
@@ -85,9 +86,9 @@ test('the privacy line shows in every mode', () => {
 
 // --- Suggest something ----------------------------------------------------------------
 
-const suggestButton = () => screen.getByRole('button', { name: 'Suggest something' });
+const suggestButton = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Suggest something' });
 
-function renderSuggesting(onSuggest = vi.fn().mockResolvedValue({ topics: ['Mitosis', 'ATP'] })) {
+function renderSuggesting(onSuggest: FormProps['onSuggest'] = vi.fn().mockResolvedValue({ topics: ['Mitosis', 'ATP'] })) {
   return { ...renderForm({ onSuggest }), onSuggest };
 }
 
@@ -102,7 +103,7 @@ test('Suggest something shows topics, and doesnt generate anything', async () =>
 });
 
 test('it says when its thinking, and locks the button until the answer', async () => {
-  let answer;
+  let answer: (topics: { topics: string[] }) => void = () => undefined;
   renderSuggesting(() => new Promise((resolve) => { answer = resolve; }));
 
   fireEvent.click(suggestButton());
@@ -123,7 +124,7 @@ test('picking a topic fills the prompt, and Generate sends it', async () => {
 
   fireEvent.click(await screen.findByRole('button', { name: 'Mitosis' }));
 
-  expect(screen.getByLabelText('Topic').value).toBe('Mitosis');
+  expect(screen.getByLabelText<HTMLTextAreaElement>('Topic').value).toBe('Mitosis');
   expect(screen.queryByRole('button', { name: 'ATP' })).toBeNull();
   expect(onGenerate).not.toHaveBeenCalled();
 
@@ -139,7 +140,7 @@ test('picking a topic from file mode moves to prompt mode', async () => {
   fireEvent.click(await screen.findByRole('button', { name: 'ATP' }));
 
   expect(radio('Write a prompt').checked).toBe(true);
-  expect(screen.getByLabelText('Topic').value).toBe('ATP');
+  expect(screen.getByLabelText<HTMLTextAreaElement>('Topic').value).toBe('ATP');
 });
 
 test('a failed request shows its message, and can be tried again', async () => {
@@ -202,7 +203,7 @@ test('a failed check focuses the first field with a problem, whose message descr
 
   const count = screen.getByLabelText('How many cards?');
   expect(count.ownerDocument.activeElement).toBe(count);
-  expect(count.ownerDocument.getElementById(count.getAttribute('aria-describedby')).textContent).toBe(COUNT_RANGE);
+  expect(count.ownerDocument.getElementById(count.getAttribute('aria-describedby') ?? '')?.textContent).toBe(COUNT_RANGE);
 });
 
 test('field messages are not alerts, so the one alert is the server\'s error', () => {
@@ -316,7 +317,7 @@ test('once ready, it asks for the topic and the count', async () => {
 
   await upToTheQuestion();
 
-  expect(screen.getByLabelText('How many cards?').value).toBe('10');
+  expect(screen.getByLabelText<HTMLInputElement>('How many cards?').value).toBe('10');
   expect(screen.getByRole('button', { name: 'Mitosis' })).toBeTruthy();
 });
 
@@ -414,12 +415,12 @@ test('switching modes keeps what was typed in the prompt', () => {
   fireEvent.click(radio('Upload a file'));
   fireEvent.click(radio('Write a prompt'));
 
-  expect(screen.getByLabelText('Topic').value).toBe('Cells');
+  expect(screen.getByLabelText<HTMLTextAreaElement>('Topic').value).toBe('Cells');
 });
 
 test('a topic the file doesnt cover shows beside the topic, not as an alert', async () => {
   const message = "That file doesn't seem to cover this topic. Try another one.";
-  renderForm({ error: { status: 422, code: 'validation_error', message, field: 'topic' } });
+  renderForm({ error: { code: 'validation_error', message, field: 'topic' } });
 
   const input = await upToTheQuestion();
 
@@ -445,7 +446,7 @@ test('when not busy, the status is empty', () => {
 
 test('a rate_limited error shows its message in the alert', () => {
   const message = "You've reached the limit of 10 AI generations in 24 hours. Try again later.";
-  renderForm({ error: { status: 429, code: 'rate_limited', message } });
+  renderForm({ error: { code: 'rate_limited', message } });
 
   expect(screen.getByRole('alert').textContent).toBe(message);
 });
@@ -454,7 +455,7 @@ test.each([
   ['prompt', 'Topic'],
   ['count', 'How many cards?'],
 ])('a server error naming %s marks that input invalid', (field, label) => {
-  renderForm({ error: { status: 422, code: 'validation_error', message: 'Not valid.', field } });
+  renderForm({ error: { code: 'validation_error', message: 'Not valid.', field } });
 
   expect(screen.getByLabelText(label).getAttribute('aria-invalid')).toBe('true');
   expect(screen.getByRole('alert').textContent).toBe('Not valid.');

@@ -13,13 +13,13 @@ const PROXIED = /^\/(api\/|(authorize|token|register|revoke)$|\.well-known\/oaut
 const QSTASH_URL = 'https://qstash-us-east-1.upstash.io'; // the region the token belongs to
 const WAKE_COOLDOWN_MS = 2 * 60_000;
 
-interface Env {
+export interface Env {
   ASSETS: { fetch: (request: Request) => Promise<Response> };
   API_ORIGIN: string;
   QSTASH_TOKEN?: string;
 }
 
-interface Context {
+export interface Context {
   waitUntil: (promise: Promise<unknown>) => void;
 }
 

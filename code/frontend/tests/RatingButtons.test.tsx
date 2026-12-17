@@ -8,11 +8,9 @@
 //   Unit test creation
 // Human role: plan approval, code review, and hands-on testing by Miles Cameron.
 
-import { afterEach, expect, test, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { expect, test, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
 import RatingButtons from '../src/components/study/RatingButtons';
-
-afterEach(cleanup);
 
 // What B3 sends for a new card: 1m, 5m30s, 10m, 4d (Story 1's first row).
 const NEW_CARD_INTERVALS = { again: 60, hard: 330, good: 600, easy: 345600 };
@@ -50,7 +48,7 @@ test('disabled: clicking Hard does not call onRate', () => {
   const onRate = vi.fn();
   render(<RatingButtons intervals={NEW_CARD_INTERVALS} disabled onRate={onRate} />);
 
-  for (const button of screen.getAllByRole('button')) expect(button.disabled).toBe(true);
+  for (const button of screen.getAllByRole<HTMLButtonElement>('button')) expect(button.disabled).toBe(true);
   fireEvent.click(screen.getByRole('button', { name: /^Hard/ }));
 
   expect(onRate).not.toHaveBeenCalled();
@@ -79,7 +77,7 @@ test('suggested="good": Good has the class, a name ending ", suggested", and foc
   expect(good.classList.contains('rating-suggested')).toBe(true);
   expect(good.getAttribute('aria-label')).toBe('Good, 10m, suggested');
   expect(good.ownerDocument.activeElement).toBe(good);
-  expect(good.querySelector('.rating-suggested-tag').textContent).toBe('Suggested');
+  expect(good.querySelector('.rating-suggested-tag')?.textContent).toBe('Suggested');
 
   for (const name of ['Again', 'Hard', 'Easy']) {
     const other = screen.getByRole('button', { name: new RegExp(`^${name}`) });
