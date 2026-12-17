@@ -208,6 +208,9 @@ jobs:
       - name: eslint
         run: npx eslint .
 
+      - name: Type check
+        run: npm run typecheck
+
       # No --if-present: #16 landed the `test` script, and the flag would turn a script
       # someone deletes into a silent pass instead of a red build. It runs Vitest.
       #
