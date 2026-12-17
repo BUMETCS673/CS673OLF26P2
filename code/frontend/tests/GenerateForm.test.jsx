@@ -13,7 +13,7 @@
 
 import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import GenerateForm from '../src/components/generate/GenerateForm.jsx';
+import GenerateForm from '../src/components/generate/GenerateForm';
 
 afterEach(() => {
   cleanup();

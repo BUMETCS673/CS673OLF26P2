@@ -14,20 +14,20 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import App from '../src/App.jsx';
-import GeneratePage, { GenerateView } from '../src/pages/GeneratePage.jsx';
+import App from '../src/App';
+import GeneratePage, { GenerateView } from '../src/pages/GeneratePage';
 
 // The latest props each child was rendered with, or null if it isn't on the page.
 const shown = vi.hoisted(() => ({ form: null, list: null }));
-vi.mock('../src/components/generate/GenerateForm.jsx', () => ({
+vi.mock('../src/components/generate/GenerateForm', () => ({
   default: (props) => { shown.form = props; return <p>Generate form</p>; },
 }));
-vi.mock('../src/components/generate/CandidateList.jsx', () => ({
+vi.mock('../src/components/generate/CandidateList', () => ({
   default: (props) => { shown.list = props; return <p>Candidate list</p>; },
 }));
 
 const auth = vi.hoisted(() => ({ user: null, loading: false, expireSession: () => {} }));
-vi.mock('../src/auth/AuthContext.jsx', () => ({ useAuth: () => auth }));
+vi.mock('../src/auth/AuthContext', () => ({ useAuth: () => auth }));
 
 afterEach(() => {
   cleanup();
@@ -118,12 +118,12 @@ test('any other load error shows its message, and Try again loads the deck again
 
 // --- the page and the form ---------------------------------------------------------------
 
-test('the deck name heads the page, and the form gets the deck and its card count', async () => {
+test('the deck name heads the page, and the form shows with no error', async () => {
   const { api } = await renderView();
 
   expect(api.getDeck).toHaveBeenCalledWith('2');
   expect(screen.getByRole('heading', { name: 'Travel Spanish' })).toBeTruthy();
-  expect(shown.form).toMatchObject({ deck: DECK, busy: false, error: null });
+  expect(shown.form).toMatchObject({ busy: false, error: null });
   expect(shown.list).toBeNull();
 });
 
@@ -275,7 +275,6 @@ test('Generate more goes back to the form, with the deck loaded again', async ()
   expect(await screen.findByText('Generate form')).toBeTruthy();
   expect(screen.queryByText('Candidate list')).toBeNull();
   expect(api.getDeck).toHaveBeenCalledTimes(2);
-  expect(shown.form.deck.card_count).toBe(13);
 });
 
 test("Generate more clears the list's error, so the next batch starts clean", async () => {

@@ -8,7 +8,7 @@
 // Human role: acceptance examples, direction, and review by Nurzat Mukhamedali.
 
 import { expect, test } from 'vitest';
-import { checkTypedAnswer, normalizeAnswer } from '../src/study/typedAnswer.js';
+import { checkTypedAnswer, normalizeAnswer } from '../src/study/typedAnswer';
 
 const COMPOSED_CAFE = 'caf\u00e9';
 const DECOMPOSED_CAFE = 'cafe\u0301';

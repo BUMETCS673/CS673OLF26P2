@@ -13,10 +13,10 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import ProtectedRoute, { GuestOnlyRoute } from '../src/auth/ProtectedRoute.jsx';
+import ProtectedRoute, { GuestOnlyRoute } from '../src/auth/ProtectedRoute';
 
 const auth = vi.hoisted(() => ({ user: null, loading: false }));
-vi.mock('../src/auth/AuthContext.jsx', () => ({ useAuth: () => auth }));
+vi.mock('../src/auth/AuthContext', () => ({ useAuth: () => auth }));
 
 afterEach(() => {
   cleanup();

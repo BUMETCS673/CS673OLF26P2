@@ -6,7 +6,7 @@
 
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { createStudyApi } from '../src/api/study.js';
+import { createStudyApi } from '../src/api/study';
 
 test('both study operations use the agreed API paths, methods and bodies', async () => {
   const calls = [];

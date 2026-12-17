@@ -11,13 +11,13 @@
 
 import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { DeckDetailView } from '../src/pages/DeckDetailPage.jsx';
+import { DeckDetailView } from '../src/pages/DeckDetailPage';
 
 // We import Vitest's functions rather than turning on its globals, so React Testing
 // Library can't find afterEach to clean up on its own.
 afterEach(cleanup);
 
-const DECK = { id: 2, name: 'Travel Spanish', description: 'English → Spanish' };
+const DECK = { id: 2, name: 'Travel Spanish', description: 'English → Spanish', due_counts: { learning: 0, review: 0, new: 0 } };
 const BEACH = { id: 7, deck_id: 2, front: 'la playa', back: 'the beach' };
 const apiError = (code, message) => Object.assign(new Error(message), { code });
 
@@ -149,7 +149,7 @@ test('on /decks/2, clicking "Generate with AI" goes to /decks/2/generate', async
   vi.resetModules();
   const api = fakeApi([]);
   vi.doMock('../src/api/useApi', () => ({ useApi: () => api }));
-  const { default: DeckDetailPage } = await import('../src/pages/DeckDetailPage.jsx');
+  const { default: DeckDetailPage } = await import('../src/pages/DeckDetailPage');
   const { MemoryRouter, Route, Routes } = await import('react-router-dom');
 
   render(

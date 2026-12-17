@@ -11,7 +11,7 @@
 
 import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import CandidateList from '../src/components/generate/CandidateList.jsx';
+import CandidateList from '../src/components/generate/CandidateList';
 
 afterEach(cleanup);
 

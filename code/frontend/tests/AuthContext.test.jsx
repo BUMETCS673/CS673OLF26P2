@@ -11,10 +11,10 @@
 
 import { afterEach, expect, test, vi } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
-import { AuthProvider, useAuth } from '../src/auth/AuthContext.jsx';
-import * as authApi from '../src/api/auth.js';
+import { AuthProvider, useAuth } from '../src/auth/AuthContext';
+import * as authApi from '../src/api/auth';
 
-vi.mock('../src/api/auth.js', () => ({
+vi.mock('../src/api/auth', () => ({
   me: vi.fn(),
   login: vi.fn(),
   register: vi.fn(),

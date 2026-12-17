@@ -4,8 +4,8 @@
 
 import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { TokensView, claudeCodeCommand, mcpConfig } from '../src/pages/TokensPage.jsx';
-import { createTokensApi } from '../src/api/tokens.js';
+import { TokensView, claudeCodeCommand, mcpConfig } from '../src/pages/TokensPage';
+import { createTokensApi } from '../src/api/tokens';
 
 // Vitest's globals are off and React Testing Library can't find afterEach by itself.
 afterEach(cleanup);

@@ -2,7 +2,7 @@
 
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { followJob, pollJob } from '../src/api/jobs.js';
+import { followJob, pollJob } from '../src/api/jobs';
 
 class FakeEventSource {
   static CLOSED = 2;

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import MaterialFields from '../src/components/generate/MaterialFields.jsx';
+import MaterialFields from '../src/components/generate/MaterialFields';
 
 afterEach(cleanup);
 

@@ -10,7 +10,7 @@
 
 import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import CardForm from '../src/components/CardForm.jsx';
+import CardForm from '../src/components/CardForm';
 
 // We import Vitest's functions rather than turning on its globals, so React Testing
 // Library can't find afterEach to clean up on its own.

@@ -12,10 +12,10 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import Header from '../src/components/Header.jsx';
+import Header from '../src/components/Header';
 
 const auth = vi.hoisted(() => ({ user: null, logout: null }));
-vi.mock('../src/auth/AuthContext.jsx', () => ({ useAuth: () => auth }));
+vi.mock('../src/auth/AuthContext', () => ({ useAuth: () => auth }));
 
 afterEach(() => {
   cleanup();

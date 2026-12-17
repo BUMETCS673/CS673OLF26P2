@@ -6,7 +6,7 @@
 
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { createGenerateApi } from '../src/api/generate.js';
+import { createGenerateApi } from '../src/api/generate';
 
 // Every reply the adapter reads from, so one fake can answer all of its requests.
 const SERVER_REPLY = {

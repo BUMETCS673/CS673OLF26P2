@@ -1,7 +1,7 @@
 import { afterEach, test, vi } from 'vitest';
 import assert from 'node:assert/strict';
-import { createDecksApi } from '../src/api/decks.js';
-import { createAuthenticatedApi, requestApi } from '../src/api/request.js';
+import { createDecksApi } from '../src/api/decks';
+import { createAuthenticatedApi, requestApi } from '../src/api/request';
 
 const decksApi = createDecksApi(requestApi);
 

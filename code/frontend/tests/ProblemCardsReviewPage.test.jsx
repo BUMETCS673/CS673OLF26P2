@@ -2,8 +2,8 @@
 
 import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { createProblemCardsApi } from '../src/api/problemCards.js';
-import { ProblemCardsReviewView } from '../src/pages/ProblemCardsReviewPage.jsx';
+import { createProblemCardsApi } from '../src/api/problemCards';
+import { ProblemCardsReviewView } from '../src/pages/ProblemCardsReviewPage';
 
 afterEach(cleanup);
 

@@ -7,7 +7,7 @@
 
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { initSession, sessionReducer } from '../src/study/session.js';
+import { initSession, sessionReducer } from '../src/study/session';
 
 const NOW = Date.parse('2026-10-01T14:00:00Z');
 const MINUTE = 60 * 1000;

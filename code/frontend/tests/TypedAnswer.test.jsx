@@ -11,7 +11,7 @@
 
 import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import TypedAnswer from '../src/components/study/TypedAnswer.jsx';
+import TypedAnswer from '../src/components/study/TypedAnswer';
 
 afterEach(cleanup);
 
