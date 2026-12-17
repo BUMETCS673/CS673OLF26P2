@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
-import { useAuth } from '../auth/AuthContext';
+import { useAuth } from '../auth/useAuth';
 
 // The signed-in header. Renders nothing when nobody is signed in, so the login and signup pages stay clean.
 export default function Header() {
@@ -15,7 +15,7 @@ export default function Header() {
     setLeaving(true);
     try {
       await logout();
-      navigate('/login', { replace: true });
+      void navigate('/login', { replace: true });
     } finally {
       setLeaving(false);
     }

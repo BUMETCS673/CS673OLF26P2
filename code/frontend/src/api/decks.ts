@@ -1,8 +1,15 @@
 import { pathId as id, type Id, type Request } from './request';
 import type { Card, Deck } from './types';
 
-type DeckFields = { name?: string; description?: string | null };
-type CardFields = { front?: string; back?: string };
+interface DeckFields {
+  name?: string;
+  description?: string | null;
+}
+
+interface CardFields {
+  front?: string;
+  back?: string;
+}
 
 export function createDecksApi(request: Request) {
   const deck = (deckId: Id) => `/api/decks/${id(deckId)}`;

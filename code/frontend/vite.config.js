@@ -34,6 +34,7 @@ export default defineConfig({
     }
   },
   test: {
+    setupFiles: ["tests/setup.ts"],
     // Read only when coverage is on, which CI turns on with --coverage.enabled; the v8
     // provider is the @vitest/coverage-v8 devDependency. See the "Unit tests with
     // coverage" step in .github/workflows/ci.yml.

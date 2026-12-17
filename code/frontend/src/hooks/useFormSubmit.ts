@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 
 import { toFailure } from '../api/client';
 
@@ -16,7 +16,7 @@ export function useFormSubmit({ validate, submit, errorFields = {} }: FormSubmit
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  async function handleSubmit(event: FormEvent) {
+  async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
     if (submitting) return;
     const errors = validate();

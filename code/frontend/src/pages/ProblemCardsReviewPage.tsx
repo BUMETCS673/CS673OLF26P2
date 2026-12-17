@@ -7,7 +7,7 @@ import DeckLoadError from '../components/DeckLoadError';
 import { useLoad } from '../hooks/useLoad';
 import { useRequest } from '../hooks/useRequest';
 import { plural } from '../plural';
-import { useSuggestions } from '../suggestions/SuggestionsContext';
+import { useSuggestions } from '../suggestions/useSuggestions';
 import '../generate.css';
 import '../problemCards.css';
 
@@ -62,7 +62,7 @@ export function ProblemCardsReviewView({ api, deckId, onExit, onApplied }: Probl
       card_id: item.card_id,
       option: choices[item.card_id] ?? null,
     }));
-    run(async () => {
+    void run(async () => {
       setResult(await api.submitDecisions(review.id, decisions));
       onApplied?.();
     });

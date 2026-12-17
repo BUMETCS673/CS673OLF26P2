@@ -11,7 +11,7 @@ const unavailable = () => new ApiError(0, 'job_unavailable', "We couldn't follow
 interface FollowOptions<Progress> {
   onProgress?: (event: JobEvent<Progress>) => void;
   signal?: AbortSignal;
-  EventSourceClass?: typeof EventSource;
+  EventSourceClass?: typeof EventSource | null; // null where the browser has none
 }
 
 // Follows a job's event stream and resolves with its finished event; onProgress hears the ones
@@ -31,7 +31,7 @@ export function followJob<Progress = Record<string, unknown>>(
     signal?.addEventListener('abort', () => source.close());
 
     source.addEventListener('status', (message) => {
-      const event: JobEvent<Progress> = JSON.parse(message.data);
+      const event = JSON.parse(message.data as string) as JobEvent<Progress>;
       if (FINISHED.has(event.status)) {
         source.close();
         resolve(event);

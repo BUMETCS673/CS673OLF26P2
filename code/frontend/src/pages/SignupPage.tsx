@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "../auth/useAuth";
 import AuthField from "../auth/AuthField";
 import { useFormSubmit, type FieldErrors } from "../hooks/useFormSubmit";
 import {
@@ -37,7 +37,7 @@ export default function SignupPage() {
     },
     async submit() {
       await register({ email: email.trim(), password, displayName });
-      navigate("/decks", { replace: true });
+      await navigate("/decks", { replace: true });
     },
     // A taken email shows next to the email field, not in the banner
     errorFields: { conflict: "email" },

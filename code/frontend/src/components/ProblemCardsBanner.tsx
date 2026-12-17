@@ -1,6 +1,6 @@
 import type { Id } from '../api/request';
 import { plural } from '../plural';
-import { useSuggestions } from '../suggestions/SuggestionsContext';
+import { useSuggestions } from '../suggestions/useSuggestions';
 import '../problemCards.css';
 
 interface ProblemCardsBannerProps {

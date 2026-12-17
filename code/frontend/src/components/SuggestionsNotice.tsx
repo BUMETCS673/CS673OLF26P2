@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { plural } from '../plural';
-import { useSuggestions } from '../suggestions/SuggestionsContext';
+import { useSuggestions } from '../suggestions/useSuggestions';
 import '../problemCards.css';
 
 // The live notice when suggestions arrive. Waits while the learner is studying or reviewing.
@@ -18,7 +18,7 @@ export default function SuggestionsNotice() {
     <div className="problem-cards-notice-actions">
       <button type="button" className="button primary" onClick={() => {
         dismissNotice();
-        navigate(`/decks/${notice.deck_id}/problem-cards`);
+        void navigate(`/decks/${notice.deck_id}/problem-cards`);
       }}>See suggestions</button>
       <button type="button" className="button secondary" onClick={dismissNotice}>Close</button>
     </div>

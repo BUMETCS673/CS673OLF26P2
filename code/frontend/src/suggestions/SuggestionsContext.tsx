@@ -1,42 +1,15 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { createProblemCardsApi } from '../api/problemCards';
 import { useApi } from '../api/useApi';
 import type { ReadySuggestion } from '../api/types';
-import { useAuth } from '../auth/AuthContext';
+import { useAuth } from '../auth/useAuth';
+import { EMPTY, SuggestionsContext, type Loaded } from './useSuggestions';
 
 // A review's job waits 10 minutes to gather cards, so this outlasts that and the run itself. A
 // review waiting on budget takes hours, so polling then stops until a page change or tab return.
 export const POLL_MS = 30_000;
 export const MAX_POLLS = 30;  // 15 minutes
-
-interface Loaded {
-  processing: boolean;
-  ready: ReadySuggestion[];
-}
-
-interface Suggestions extends Loaded {
-  notice: ReadySuggestion | null; // a review that arrived during this visit
-  studying: boolean;
-  refresh: () => Promise<void>;
-  dismissNotice: () => void;
-  setSessionDone: (done: boolean) => void;
-}
-
-const EMPTY: Loaded = { processing: false, ready: [] };
-const noop = () => {};
-
-// The defaults let a page render on its own, as in tests, with no suggestions.
-export const SuggestionsContext = createContext<Suggestions>({
-  ...EMPTY,
-  notice: null,
-  studying: false,
-  refresh: async () => {},
-  dismissNotice: noop,
-  setSessionDone: noop,
-});
-
-export const useSuggestions = () => useContext(SuggestionsContext);
 
 /**
  * One shared store for Problem Cards suggestions, so the notice, the home card and the deck banner
@@ -63,12 +36,12 @@ export function SuggestionsProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async () => {
     try {
       const next = await api.getSuggestions();
-      const ready = next.ready ?? [];
+      const { ready } = next;
       const seen = known.current;
       const arrived = seen && ready.find((item) => !seen.has(item.review_id));
       if (arrived) setNotice(arrived);
       known.current = new Set(ready.map((item) => item.review_id));
-      setLoaded({ processing: Boolean(next.processing), ready, owner: userId });
+      setLoaded({ processing: next.processing, ready, owner: userId });
     } catch {
       // Suggestions are optional, so a failed check leaves the page as it is.
     }
@@ -80,12 +53,12 @@ export function SuggestionsProvider({ children }: { children: ReactNode }) {
   }, [userId]);
 
   useEffect(() => {
-    if (user && !studying) refresh();
+    if (user && !studying) void refresh();
   }, [user, studying, pathname, refresh]);
 
   useEffect(() => {
     if (!user || studying) return;
-    const onVisible = () => { if (document.visibilityState === 'visible') refresh(); };
+    const onVisible = () => { if (document.visibilityState === 'visible') void refresh(); };
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [user, studying, refresh]);
@@ -97,7 +70,7 @@ export function SuggestionsProvider({ children }: { children: ReactNode }) {
     const timer = setInterval(() => {
       polls += 1;
       if (polls >= MAX_POLLS) clearInterval(timer);
-      refresh();
+      void refresh();
     }, POLL_MS);
     return () => clearInterval(timer);
   }, [data.processing, user, studying, refresh]);

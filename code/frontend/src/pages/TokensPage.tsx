@@ -1,4 +1,4 @@
-import { useCallback, useId, useState, type FormEvent } from 'react';
+import { useCallback, useId, useState, type SubmitEvent } from 'react';
 import { toFailure } from '../api/client';
 import { createTokensApi, type TokensApi } from '../api/tokens';
 import type { ApiToken, ApiTokenCreated, ConnectedApp } from '../api/types';
@@ -6,21 +6,12 @@ import { useApi } from '../api/useApi';
 import ConfirmPanel from '../components/ConfirmPanel';
 import { useLoad } from '../hooks/useLoad';
 import { useRequest } from '../hooks/useRequest';
+import { claudeCodeCommand, mcpConfig } from '../mcpSetup';
 import '../tokens.css';
 
 const NAME_MAX = 120;
 // the expiry choices with Never sent to the API as null
 const EXPIRY_OPTIONS = [['30', '30 days'], ['90', '90 days'], ['365', '1 year'], ['never', 'Never']];
-
-// The JSON that Claude Code (a project's .mcp.json), Cursor and VS Code read for a remote server.
-export function mcpConfig(url: string, token: string) {
-  const server = { type: 'http', url, headers: { Authorization: `Bearer ${token}` } };
-  return JSON.stringify({ mcpServers: { cadence: server } }, null, 2);
-}
-
-export function claudeCodeCommand(url: string, token: string) {
-  return `claude mcp add --transport http cadence ${url} --header "Authorization: Bearer ${token}"`;
-}
 
 const formatDate = (value: string) => new Date(value).toLocaleDateString();
 const lastUsed = (value: string | null) => (value ? `Last used ${formatDate(value)}` : 'Never used');
@@ -59,13 +50,13 @@ export function TokensView({ api, serverUrl }: { api: TokensApi; serverUrl: stri
   const [confirming, setConfirming] = useState<number | null>(null);
   const { busy, error, setError, run } = useRequest();
 
-  function create(event: FormEvent) {
+  function create(event: SubmitEvent) {
     event.preventDefault();
     if (!name.trim()) {
       setError({ message: 'Give the token a name.' });
       return;
     }
-    run(async () => {
+    void run(async () => {
       const token = await api.createToken(name.trim(), expiry === 'never' ? null : Number(expiry));
       setTokens((items) => [...items, token]);
       setCreated(token);

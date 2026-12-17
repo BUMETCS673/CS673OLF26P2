@@ -16,7 +16,7 @@ import { plural } from '../plural';
 import { RATINGS } from '../study/constants';
 import { initSession, sessionReducer } from '../study/session';
 import { checkTypedAnswer } from '../study/typedAnswer';
-import { useSuggestions } from '../suggestions/SuggestionsContext';
+import { useSuggestions } from '../suggestions/useSuggestions';
 import '../study.css';
 
 type Api = Pick<DecksApi, 'getDeck'> & StudyApi;
@@ -159,7 +159,7 @@ function StudySession({
       const index = ['1', '2', '3', '4'].indexOf(event.key);
       if (index !== -1 && revealed) {
         event.preventDefault();
-        rate(RATINGS[index]);
+        void rate(RATINGS[index]);
       }
     }
     window.addEventListener('keydown', onKeyDown);
