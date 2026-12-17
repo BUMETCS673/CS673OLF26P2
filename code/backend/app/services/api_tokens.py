@@ -19,7 +19,7 @@ from app.schemas.api_tokens import ApiTokenCreate, ApiTokenCreated, ApiTokenRead
 
 logger = logging.getLogger(__name__)
 
-TOKEN_NOT_FOUND = "Token not found"
+TOKEN_NOT_FOUND = "Token not found"  # an error message  # noqa: S105
 MAX_ACTIVE_TOKENS = 10  # one per tool a person connects leaves plenty of room
 TOO_MANY_TOKENS = f"You can have at most {MAX_ACTIVE_TOKENS} tokens. Revoke one you no longer use."
 

@@ -248,7 +248,7 @@ class TutorService:
             ):
                 # the LangGraph run with agent tools then the judge if cards were proposed
                 return await run_turn(context, checkpointer, conversation.thread_id, text)
-        except Exception as error:  # caught broadly since the chat must be freed below either way
+        except Exception as error:  # caught broadly since the chat must be freed below either way  # noqa: BLE001
             # The type only, since the text can contain learner content.
             logger.warning("tutor outcome=turn_error type=%s", type(error).__name__)
             return None
@@ -416,7 +416,7 @@ class TutorService:
                 ):
                     # Command(resume=...) continues the paused run which writes the closing line
                     await resume_turn(checkpointer, conversation.thread_id, closing)
-            except Exception as error:  # the cards are already saved so only log it
+            except Exception as error:  # the cards are already saved so only log it  # noqa: BLE001
                 logger.warning("tutor outcome=resume_failed type=%s", type(error).__name__)
             messages = await read_messages(checkpointer, conversation.thread_id)  # same connection
         return self._view(conversation, messages)  # 200 with the chat after the decision

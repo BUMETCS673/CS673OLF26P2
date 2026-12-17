@@ -14,7 +14,7 @@ from app.repositories.users import UserRepository
 from app.scheduler import STARTING_EASE, CardSchedule, CardState
 
 DEMO_EMAIL = "demo@cadence.local"
-DEMO_PASSWORD = "demo1234"
+DEMO_PASSWORD = "demo1234"  # the public demo account  # noqa: S105
 
 SPANISH_CARDS = [
     ("la biblioteca", "the library"),

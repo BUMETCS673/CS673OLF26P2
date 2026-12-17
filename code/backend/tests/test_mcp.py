@@ -113,7 +113,8 @@ async def test_search_results_say_where_each_passage_came_from(token, monkeypatc
         result = await mcp.call_tool("search_knowledge", {"query": "mitochondria"})
 
     own, other = result.structured_content["result"]
-    assert own.endswith("\nMitochondria make ATP.") and not is_unverified(own)
+    assert own.endswith("\nMitochondria make ATP.")
+    assert not is_unverified(own)
     assert is_unverified(other)
 
 

@@ -32,7 +32,7 @@ def new_session_token() -> str:
     return secrets.token_urlsafe(32)
 
 
-API_TOKEN_PREFIX = "cad_"  # makes a leaked token easy to spot in logs and secret scanners
+API_TOKEN_PREFIX = "cad_"  # makes a leaked token easy to spot in logs and secret scanners  # noqa: S105
 # how stale a token's last_used_at can get before a request records a new use
 LAST_USED_PRECISION = timedelta(minutes=5)
 

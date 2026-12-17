@@ -183,9 +183,9 @@ def test_a_judge_with_nothing_above_the_writer_isnt_set_up():
 
 
 def test_a_run_with_a_judge_must_say_what_it_checks():
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="must say which role"):
         plan_models(_settings(), [Role.WRITER, Role.JUDGE])
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="needs the run's models"):
         load_chat_model(Role.JUDGE, _settings())
 
 
@@ -232,7 +232,7 @@ async def test_a_rate_limited_or_overloaded_call_is_answered_by_the_next_model(f
 async def test_other_failures_dont_fall_back():
     model = BrokenModel().with_fallbacks([FakeChatModel()], exceptions_to_handle=FALL_BACK_ON)
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="not a limit"):
         await structured_reply(model, CardBatch, [HumanMessage("Write cards.")])
 
 
@@ -447,5 +447,5 @@ def test_a_wrapped_error_from_embeddings_is_read_by_its_status(cause, expected):
 
 
 def test_other_errors_pass_through():
-    with pytest.raises(ValueError), ai_errors():
+    with pytest.raises(ValueError, match="a bug"), ai_errors():
         raise ValueError("a bug")

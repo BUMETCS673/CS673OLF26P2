@@ -1,6 +1,7 @@
 """Starting problem card reviews, the job that runs them, and applying decisions."""
 
 from datetime import timedelta
+from types import SimpleNamespace
 
 import pytest
 from ai_fakes import ScriptedModel
@@ -157,22 +158,18 @@ def context_for(me, session_factory):
 def graph(monkeypatch):
     """Records each run instead of calling models, and answers with `graph.outcome`."""
 
-    class _Graph:
-        outcome = ReviewOutcome([], None, "passed")
-        contexts = []
-
-    _Graph.contexts = []
+    recorded = SimpleNamespace(outcome=ReviewOutcome([], None, "passed"), contexts=[])
 
     async def run(context, _checkpointer, thread_id):
-        _Graph.contexts.append((context, thread_id))
-        return _Graph.outcome
+        recorded.contexts.append((context, thread_id))
+        return recorded.outcome
 
     async def no_discard(*_):
         pass
 
     monkeypatch.setattr(job_module, "start_review", run)
     monkeypatch.setattr(job_module, "discard_threads", no_discard)
-    return _Graph
+    return recorded
 
 
 def _recommendation(card, kinds=("rewrite",)) -> dict:
