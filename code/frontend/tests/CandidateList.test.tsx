@@ -2,12 +2,6 @@
 //
 // F2's tests: one per acceptance example, plus
 // the singular and plural wording and each decided card's label.
-//
-// AI Utilization: ~100% of this file's code
-// AI Tools Used: Claude Code (Claude Opus 5.5)
-// AI-Assisted Activities:
-//   Unit test creation
-// Human role: plan review, code review, and CI verification by Duc Anh Nguyen.
 
 import { expect, test, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';

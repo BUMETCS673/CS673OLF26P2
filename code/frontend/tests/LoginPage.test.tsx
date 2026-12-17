@@ -1,13 +1,7 @@
 // @vitest-environment jsdom
 //
-// The sign-in page (WS3, Iteration 1). useAuth is replaced with a plain object holding a
+// The sign-in page. useAuth is replaced with a plain object holding a
 // mock login(), so these tests never touch fetch.
-//
-// AI Utilization: ~100% of this file's code
-// AI Tools Used: Claude Code (Claude Opus 5.5)
-// AI-Assisted Activities:
-//   Unit test creation
-// Human role: direction and review by Duc Anh Nguyen.
 
 import { expect, test, vi, type Mock } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';

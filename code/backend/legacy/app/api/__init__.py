@@ -8,13 +8,6 @@ Iteration 3's Step 0a is the agreed exception: it registers the two AI blueprint
 same way, so B3 and B4 only ever touch their own files.
 """
 
-# Iteration 3, Step 0a: registering generate_bp and generations_bp.
-# AI Utilization: ~100% of that change
-# AI Tools Used: Claude Code (Claude Opus 5.5)
-# AI-Assisted Activities:
-#   Blueprint registration
-# Human role: plan approval, code review, and hands-on testing by Miles Cameron.
-
 from flask import Blueprint, jsonify
 
 from app.api.auth import auth_bp

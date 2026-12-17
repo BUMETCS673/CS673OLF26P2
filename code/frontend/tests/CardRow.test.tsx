@@ -3,12 +3,6 @@
 // The first component test (Lab 3, Step 0b). It proves the Vitest + React Testing Library
 // setup works before the study page needs it. CardRow takes plain props and needs no
 // login state, so it's the simplest component to prove it on.
-//
-// AI Utilization: ~100% of this file's code
-// AI Tools Used: Claude Code (Claude Opus 5.5)
-// AI-Assisted Activities:
-//   Unit test creation
-// Human role: plan approval, code review, and hands-on testing by Miles Cameron.
 
 import { expect, test, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -45,13 +39,6 @@ test('clicking Delete asks for confirmation before deleting anything', () => {
 });
 
 // F4: the schedule badge. CardRow takes `now` so every row on the page agrees.
-//
-// AI Utilization: ~100% of the tests below
-// AI Tools Used: Devin (Cognition AI)
-// AI-Assisted Activities:
-//   Unit test creation
-// Human role: acceptance examples, direction,
-// and review by Nurzat Mukhamedali.
 
 test('a review card due in 25 days shows "Review · in 25d"', () => {
   const due = new Date(NOW + 25 * 86_400 * 1000).toISOString();
@@ -67,8 +54,6 @@ test('a new card shows "New"', () => {
 });
 
 // ---- F3 (Iteration 3): the AI badge -----------------------------------------------
-// AI Utilization: 90% | AI Tools Used: Claude | AI-Assisted Activities: unit test creation
-// Human role: checked against F3's acceptance examples and opened the PR, by Osasenaga Von Okunbor.
 
 test('an AI card shows "AI-generated" beside its schedule badge', () => {
   renderRow({ card: { ...card, state: 'new', due_at: null, origin: 'ai' } });

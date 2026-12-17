@@ -1,13 +1,7 @@
 // @vitest-environment jsdom
 //
-// F6 (Iteration 3): the typed-answer box. What TypedAnswer promises,
+// The typed-answer box. What TypedAnswer promises,
 // before and after grading.
-//
-// AI Utilization: ~100% of this file's code
-// AI Tools Used: Devin (Cognition AI)
-// AI-Assisted Activities:
-//   Unit test creation
-// Human role: acceptance examples, direction, and review by Nurzat Mukhamedali.
 
 import { expect, test, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';

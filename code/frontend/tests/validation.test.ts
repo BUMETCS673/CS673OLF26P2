@@ -1,11 +1,5 @@
-// The signup and login forms' validation rules (WS3, Iteration 1). They mirror
+// The signup and login forms' validation rules. They mirror
 // backend/app/api/auth.py, so these cases match the backend's.
-//
-// AI Utilization: ~100% of this file's code
-// AI Tools Used: Claude Code (Claude Opus 5.5)
-// AI-Assisted Activities:
-//   Unit test creation
-// Human role: direction and review by Duc Anh Nguyen.
 
 import { test } from 'vitest';
 import assert from 'node:assert/strict';

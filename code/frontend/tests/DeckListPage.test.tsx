@@ -1,13 +1,7 @@
 // @vitest-environment jsdom
 //
-// The deck list (WS4, Iteration 1). DeckListView takes `api` as a prop, so these tests
+// The deck list. DeckListView takes `api` as a prop, so these tests
 // pass a fake one instead of mocking fetch (rule 12 in the Iteration 2 plan).
-//
-// AI Utilization: ~100% of this file's code
-// AI Tools Used: Claude Code (Claude Opus 5.5)
-// AI-Assisted Activities:
-//   Unit test creation
-// Human role: direction and review by Duc Anh Nguyen.
 
 import { expect, test, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';

@@ -5,21 +5,6 @@
 Pure (rule 19): no Flask, no SQLAlchemy, no `app.models`.
 """
 
-# Step 0a: the signatures.
-# AI Utilization: ~100% of that code
-# AI Tools Used: Claude Code (Claude Opus 5.5)
-# AI-Assisted Activities:
-#   Function signature stubs
-# Human role: plan approval, code review, and hands-on testing by Miles Cameron.
-#
-# B1: normalize_front() and clean_drafts().
-# AI Utilization: ~100% of that code
-# AI Tools Used: Claude Code (Claude Opus 5.5)
-# AI-Assisted Activities:
-#   Output validation and normalization
-#   Documentation
-# Human role: plan review, code review, and CI verification by Duc Anh Nguyen.
-
 import re
 import unicodedata
 from collections.abc import Iterable

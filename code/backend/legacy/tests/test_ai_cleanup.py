@@ -2,12 +2,6 @@
 B1, and every row of C8's examples table.
 """
 
-# AI Utilization: ~100% of this file's code
-# AI Tools Used: Claude Code (Claude Opus 5.5)
-# AI-Assisted Activities:
-#   Unit test creation
-# Human role: plan review, code review, and CI verification by Duc Anh Nguyen.
-
 import pytest
 
 from app.ai.cleanup import clean_drafts, normalize_front

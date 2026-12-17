@@ -4,12 +4,6 @@
 // DeckListView, plus the decks that
 // don't carry due_counts yet (rule 10). The Iteration 1 behaviors stay covered by
 // DeckListPage.test.jsx.
-//
-// AI Utilization: ~100% of this file's code
-// AI Tools Used: Devin (Cognition AI)
-// AI-Assisted Activities:
-//   Unit test creation
-// Human role: acceptance examples, direction, and review by Nurzat Mukhamedali.
 
 import { expect, test, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';

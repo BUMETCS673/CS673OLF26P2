@@ -1,14 +1,8 @@
 // @vitest-environment jsdom
 //
-// The route guards (WS3, Iteration 1): ProtectedRoute keeps signed-out visitors off the
+// The route guards: ProtectedRoute keeps signed-out visitors off the
 // deck pages, and GuestOnlyRoute keeps signed-in users off the login form. useAuth is
 // replaced with a plain object, so each test sets the session it needs.
-//
-// AI Utilization: ~100% of this file's code
-// AI Tools Used: Claude Code (Claude Opus 5.5)
-// AI-Assisted Activities:
-//   Unit test creation
-// Human role: direction and review by Duc Anh Nguyen.
 
 import { afterEach, expect, test, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';

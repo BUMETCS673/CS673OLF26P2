@@ -3,12 +3,6 @@
 // F4: the Study now button and the due-count badge on one deck's page. One test per
 // DeckDetailView acceptance example, plus the badge refreshing after a card is added or deleted (review on #56).
 // The Iteration 1 behaviors stay covered by DeckDetailPage.test.jsx.
-//
-// AI Utilization: ~100% of this file's code
-// AI Tools Used: Devin (Cognition AI)
-// AI-Assisted Activities:
-//   Unit test creation
-// Human role: acceptance examples, direction, and review by Nurzat Mukhamedali.
 
 import { expect, test, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -121,8 +115,6 @@ test('if refreshing the deck fails, the card is still added and the old counts s
 });
 
 // ---- F3 (Iteration 3): the Generate with AI button ----------------------------------
-// AI Utilization: 90% | AI Tools Used: Claude | AI-Assisted Activities: unit test creation
-// Human role: checked against F3's acceptance examples and opened the PR, by Osasenaga Von Okunbor.
 
 test('a deck with no cards still shows "Generate with AI", which calls onGenerate', async () => {
   const api = {

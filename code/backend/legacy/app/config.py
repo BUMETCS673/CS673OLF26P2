@@ -4,13 +4,6 @@ Nothing secret is written down here. `SECRET_KEY`, `DATABASE_URL` and `GEMINI_AP
 come from the environment (docker-compose passes them in; see `code/.env.example`).
 """
 
-# Iteration 3, Step 0a: _env() and the AI settings.
-# AI Utilization: ~100% of that change
-# AI Tools Used: Claude Code (Claude Opus 5.5)
-# AI-Assisted Activities:
-#   Configuration
-# Human role: plan approval, code review, and hands-on testing by Miles Cameron.
-
 import os
 
 from dotenv import load_dotenv

@@ -1,14 +1,8 @@
 // @vitest-environment jsdom
 //
-// The create-account page (WS3, Iteration 1). useAuth is replaced with a plain object
+// The create-account page. useAuth is replaced with a plain object
 // holding a mock register(), so these tests never touch fetch. The rules themselves are
 // covered in validation.test.mjs; here it's how the page uses them.
-//
-// AI Utilization: ~100% of this file's code
-// AI Tools Used: Claude Code (Claude Opus 5.5)
-// AI-Assisted Activities:
-//   Unit test creation
-// Human role: direction and review by Duc Anh Nguyen.
 
 import { expect, test, vi, type Mock } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';

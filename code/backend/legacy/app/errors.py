@@ -16,13 +16,6 @@ Any endpoint that takes a request body reads it with `json_object()` below, rath
 than calling `request.get_json()` itself.
 """
 
-# Iteration 3, Step 0a: 429 rate_limited and 503 ai_unavailable.
-# AI Utilization: ~100% of that change
-# AI Tools Used: Claude Code (Claude Opus 5.5)
-# AI-Assisted Activities:
-#   API error contract
-# Human role: plan approval, code review, and hands-on testing by Miles Cameron.
-
 from flask import jsonify, request
 from werkzeug.exceptions import HTTPException
 

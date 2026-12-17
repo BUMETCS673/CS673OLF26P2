@@ -1,12 +1,6 @@
 // @vitest-environment jsdom
 //
 // F2: the card in a study session. One test per acceptance example, plus the state badge.
-//
-// AI Utilization: ~100% of this file's code
-// AI Tools Used: Claude Code (Claude Opus 5.5)
-// AI-Assisted Activities:
-//   Unit test creation
-// Human role: plan approval, code review, and hands-on testing by Miles Cameron.
 
 import { expect, test } from 'vitest';
 import { render, screen } from '@testing-library/react';
@@ -40,8 +34,6 @@ test('a badge names the card state', () => {
 });
 
 // ---- F3 (Iteration 3): the AI badge -----------------------------------------------
-// AI Utilization: 90% | AI Tools Used: Claude | AI-Assisted Activities: unit test creation
-// Human role: checked against F3's acceptance examples and opened the PR, by Osasenaga Von Okunbor.
 
 test('an AI card, not revealed, shows "AI-generated" and still hides the back', () => {
   render(<StudyCard card={{ ...card, origin: 'ai' }} revealed={false} />);

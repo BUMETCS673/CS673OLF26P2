@@ -1,18 +1,12 @@
-"""Interval previews on study cards (Iteration 2, chunk B3).
+"""Interval previews on study cards.
 
 Each rating button shows when the card would be due again if the learner pressed it.
 The backend works these out with the real scheduler and sends them as `intervals`:
 
     "intervals": {"again": 60, "hard": 600, "good": 86400, "easy": 345600}
 
-The numbers below are the reference table for study cards' `intervals` (B3).
+The numbers below are the reference table for study cards' `intervals`.
 """
-
-# AI Utilization: 90%
-# AI Tools Used: Claude
-# AI-Assisted Activities:
-#   - Unit test creation
-# Reviewed, run, and checked against the reference table by Von.
 
 from datetime import UTC, datetime, timedelta
 
