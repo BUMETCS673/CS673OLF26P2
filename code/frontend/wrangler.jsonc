@@ -2,7 +2,7 @@
 // CD deploys it with `wrangler deploy`.
 {
   "name": "cadence",
-  "main": "worker/index.js",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-11-24",
   "assets": {
     // What `npm run build` produces. Files here are served without running the Worker.

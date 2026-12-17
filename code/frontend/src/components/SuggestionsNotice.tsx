@@ -18,7 +18,7 @@ export default function SuggestionsNotice() {
     <div className="problem-cards-notice-actions">
       <button type="button" className="button primary" onClick={() => {
         dismissNotice();
-        navigate(`/decks/${notice.deck_id}/problem-cards`);
+        void navigate(`/decks/${notice.deck_id}/problem-cards`);
       }}>See suggestions</button>
       <button type="button" className="button secondary" onClick={dismissNotice}>Close</button>
     </div>

@@ -274,8 +274,9 @@ jobs:
 
       # No lockfile yet, so this resolves the newest versions package.json allows
       - run: npm install
-      - run: npm run lint
+      # typecheck runs wrangler types, which writes the Worker types lint reads
       - run: npm run typecheck
+      - run: npm run lint
       - run: npm test
 
   docker:

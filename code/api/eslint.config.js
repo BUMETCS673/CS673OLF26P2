@@ -3,9 +3,24 @@ import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  { ignores: ['worker-configuration.d.ts', '.wrangler/'] },
+  { ignores: ['worker-configuration.d.ts', '.wrangler/', 'eslint.config.js', 'vitest.config.ts'] },
   js.configs.recommended,
-  tseslint.configs.recommended,
+  // Rules that read types: promises nobody awaits, `any` leaking through, conditions that are
+  // always true, and the consistent forms of common expressions
+  tseslint.configs.strictTypeChecked,
+  tseslint.configs.stylisticTypeChecked,
+  {
+    languageOptions: {
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+    rules: {
+      eqeqeq: ['error', 'always', { null: 'ignore' }],
+      // Crashes on TypeScript 6 syntax trees in typescript-eslint 8.76
+      '@typescript-eslint/unified-signatures': 'off',
+      '@typescript-eslint/switch-exhaustiveness-check': 'error',
+      '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
+    },
+  },
   {
     files: ['src/**/*.ts'],
     rules: {

@@ -10,7 +10,7 @@ export const STATE_LABELS: Record<CardState, string> = {
 
 // Where a card stands: "New", "Learning · in 6m", "Review · due now". `now` is in milliseconds.
 export function describeSchedule(card: Pick<Card, 'state' | 'due_at'>, now: number) {
-  const label = STATE_LABELS[card.state] ?? STATE_LABELS.new;
+  const label = STATE_LABELS[card.state];
   if (card.state === 'new' || !card.due_at) return label;
 
   const seconds = (Date.parse(card.due_at) - now) / 1000;

@@ -22,13 +22,14 @@ function RoutedDeckDetail({ id }: { id: string }) {
   const navigate = useNavigate();
   const decksApi = useApi(createDecksApi);
   // The flag from creating a deck is read once, so Back and Forward don't replay first-card setup
-  const [startAdding] = useState(Boolean(location.state?.startAdding));
+  const state = location.state as { startAdding?: boolean } | null; // router state is untyped
+  const [startAdding] = useState(Boolean(state?.startAdding));
   useEffect(() => {
-    if (location.state?.startAdding) {
-      const state = { ...location.state, startAdding: false };
-      navigate(`${location.pathname}${location.search}${location.hash}`, { replace: true, state });
+    if (state?.startAdding) {
+      void navigate(`${location.pathname}${location.search}${location.hash}`,
+        { replace: true, state: { ...state, startAdding: false } });
     }
-  }, [location, navigate]);
+  }, [location, state, navigate]);
   return <DeckDetailView api={decksApi} deckId={id} startAdding={startAdding}
     onBack={() => navigate('/decks')} onStudy={() => navigate(`/decks/${id}/study`)}
     onGenerate={() => navigate(`/decks/${id}/generate`)}
@@ -71,9 +72,9 @@ export function DeckDetailView({
   // due_counts depend on the cards, so the deck is fetched again after adding or deleting one.
   // If that fails, the old counts stay.
   function refreshDeck() {
-    api.getDeck(deckId)
+    void api.getDeck(deckId)
       .then((deck) => setData((current) => ({ ...current, deck })))
-      .catch(() => {});
+      .catch(() => undefined);
   }
 
   if (loading) return <main className="ws4-page"><BackLink onBack={onBack} />

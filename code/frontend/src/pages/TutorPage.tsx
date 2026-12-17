@@ -42,7 +42,7 @@ export function TutorView({ api, deckId, onExit }: TutorViewProps) {
     if (!message) return;
     setSentText(message);
     setDraft('');
-    run(async () => {
+    void run(async () => {
       const view = await api.sendMessage(deckId, message);
       setData(() => view);
       setSentText(null);

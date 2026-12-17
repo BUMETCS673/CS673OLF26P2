@@ -15,7 +15,7 @@ export default function Header() {
     setLeaving(true);
     try {
       await logout();
-      navigate('/login', { replace: true });
+      void navigate('/login', { replace: true });
     } finally {
       setLeaving(false);
     }

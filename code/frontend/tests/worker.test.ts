@@ -1,6 +1,6 @@
 import { afterEach, test, vi } from 'vitest';
 import assert from 'node:assert/strict';
-import worker from '../worker/index.js';
+import worker from '../worker/index';
 
 const BACKEND = 'https://backend.example';
 const SITE = 'https://app.example';

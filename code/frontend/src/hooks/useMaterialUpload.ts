@@ -10,7 +10,7 @@ export const MAX_POLL_FAILURES = 3; // a dropped connection shouldn't end a long
 
 const PROCESSING = 'processing';
 
-const STAGE_MESSAGES: Record<string, string> = {
+const STAGE_MESSAGES: Partial<Record<string, string>> = {
   reading: 'Reading your file…',
   screening: 'Checking your file…',
   finding_topics: 'Finding topics…',
@@ -69,20 +69,21 @@ export function useMaterialUpload(api: MaterialsApi, follow: typeof followJob = 
 
   useEffect(() => {
     if (processingId === null) return undefined;
-    let stopped = false;
     let timer: ReturnType<typeof setTimeout>;
     let failures = 0;
     const stream = new AbortController();
+    // A call, so TypeScript re-reads the flag after each await instead of keeping it narrowed
+    const stopped = () => stream.signal.aborted;
 
     const poll = async () => {
-      if (stopped) return;
+      if (stopped()) return;
       try {
         const next = await api.getMaterial(processingId);
-        if (stopped) return;
+        if (stopped()) return;
         failures = 0;
         setMaterial(next);
       } catch (failure) {
-        if (stopped) return;
+        if (stopped()) return;
         failures += 1;
         if (failures >= MAX_POLL_FAILURES) {
           setError(toFailure(failure));
@@ -99,12 +100,11 @@ export function useMaterialUpload(api: MaterialsApi, follow: typeof followJob = 
       follow<Partial<Material>>(jobId, {
         signal: stream.signal,
         onProgress: ({ progress }) => {
-          if (!stopped && progress) setMaterial((current) => current && { ...current, ...progress });
+          if (!stopped() && progress) setMaterial((current) => current && { ...current, ...progress });
         },
       }).then(poll, poll);
     }
     return () => {
-      stopped = true;
       clearTimeout(timer);
       stream.abort();
     };

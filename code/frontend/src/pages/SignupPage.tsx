@@ -37,7 +37,7 @@ export default function SignupPage() {
     },
     async submit() {
       await register({ email: email.trim(), password, displayName });
-      navigate("/decks", { replace: true });
+      await navigate("/decks", { replace: true });
     },
     // A taken email shows next to the email field, not in the banner
     errorFields: { conflict: "email" },

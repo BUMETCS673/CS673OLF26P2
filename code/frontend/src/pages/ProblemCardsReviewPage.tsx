@@ -62,7 +62,7 @@ export function ProblemCardsReviewView({ api, deckId, onExit, onApplied }: Probl
       card_id: item.card_id,
       option: choices[item.card_id] ?? null,
     }));
-    run(async () => {
+    void run(async () => {
       setResult(await api.submitDecisions(review.id, decisions));
       onApplied?.();
     });

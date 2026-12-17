@@ -28,7 +28,7 @@ export default function LoginPage() {
     },
     async submit() {
       await login({ email: email.trim(), password });
-      navigate(destination, { replace: true });
+      await navigate(destination, { replace: true });
     },
   });
 

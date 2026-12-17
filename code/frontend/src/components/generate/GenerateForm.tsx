@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useId, useState, type SubmitEvent } from 'react';
 
 import { toFailure, type Failure } from '../../api/client';
 import type { GenerateBody } from '../../api/generate';
@@ -114,7 +114,7 @@ export default function GenerateForm({ busy, error, onGenerate, onSuggest, mater
     return Boolean(first);
   }
 
-  function submit(event: FormEvent) {
+  function submit(event: SubmitEvent) {
     event.preventDefault();
     if (busy || preparing) return;
 
@@ -137,7 +137,7 @@ export default function GenerateForm({ busy, error, onGenerate, onSuggest, mater
       if (!chosenFile) showErrors({ file: MESSAGES.fileRequired });
       else {
         setErrors({});
-        upload(chosenFile);
+        void upload(chosenFile);
       }
       return;
     }

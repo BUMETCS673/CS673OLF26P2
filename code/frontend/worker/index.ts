@@ -13,11 +13,21 @@ const PROXIED = /^\/(api\/|(authorize|token|register|revoke)$|\.well-known\/oaut
 const QSTASH_URL = 'https://qstash-us-east-1.upstash.io'; // the region the token belongs to
 const WAKE_COOLDOWN_MS = 2 * 60_000;
 
+interface Env {
+  ASSETS: { fetch: (request: Request) => Promise<Response> };
+  API_ORIGIN: string;
+  QSTASH_TOKEN?: string;
+}
+
+interface Context {
+  waitUntil: (promise: Promise<unknown>) => void;
+}
+
 // Per isolate since the Cache API does nothing on workers.dev
 let wakeStartedAt = 0;
 
-async function startWake(env) {
-  let status;
+async function startWake(env: Env) {
+  let status: number | string;
   try {
     // QStash sends the GET and retries it if the backend doesn't answer
     const response = await fetch(`${QSTASH_URL}/v2/publish/${env.API_ORIGIN}/api/health`, {
@@ -29,14 +39,14 @@ async function startWake(env) {
     }
     status = response.status;
   } catch (error) {
-    status = error.name;
+    status = error instanceof Error ? error.name : 'error';
   }
   wakeStartedAt = 0; // the next request tries again
-  console.error(`wake publish failed with ${status}`);
+  console.error(`wake publish failed with ${String(status)}`);
 }
 
 export default {
-  async fetch(request, env, ctx) {
+  async fetch(request: Request, env: Env, ctx: Context) {
     const url = new URL(request.url);
 
     // Step 1: send anything that isn't a proxied path back to the static files
@@ -66,7 +76,7 @@ export default {
     // Step 4: publish a wake when Render says the backend is asleep
     // a plain text 503 is what the frontend retries
     if (response.status === 429 && response.headers.get('x-render-routing')?.startsWith('hibernate')) {
-      if (env.QSTASH_TOKEN &&Date.now() - wakeStartedAt > WAKE_COOLDOWN_MS) {
+      if (env.QSTASH_TOKEN && Date.now() - wakeStartedAt > WAKE_COOLDOWN_MS) {
         wakeStartedAt = Date.now();
         ctx.waitUntil(startWake(env)); // runs after the response is sent
       }

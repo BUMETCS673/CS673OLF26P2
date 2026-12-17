@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useId, useState, type SubmitEvent } from 'react';
 
 import type { SessionState } from '../../study/session';
 
@@ -26,7 +26,7 @@ function TypedAnswerForm({ disabled, onSubmit }: Omit<TypedAnswerProps, 'answer'
   const id = useId();
   const [text, setText] = useState('');
 
-  function submit(event: FormEvent) {
+  function submit(event: SubmitEvent) {
     event.preventDefault();
     onSubmit(text);
   }

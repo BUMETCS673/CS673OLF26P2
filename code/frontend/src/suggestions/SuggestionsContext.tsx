@@ -24,14 +24,14 @@ interface Suggestions extends Loaded {
 }
 
 const EMPTY: Loaded = { processing: false, ready: [] };
-const noop = () => {};
+const noop = () => undefined;
 
 // The defaults let a page render on its own, as in tests, with no suggestions.
 export const SuggestionsContext = createContext<Suggestions>({
   ...EMPTY,
   notice: null,
   studying: false,
-  refresh: async () => {},
+  refresh: () => Promise.resolve(),
   dismissNotice: noop,
   setSessionDone: noop,
 });
@@ -63,12 +63,12 @@ export function SuggestionsProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async () => {
     try {
       const next = await api.getSuggestions();
-      const ready = next.ready ?? [];
+      const { ready } = next;
       const seen = known.current;
       const arrived = seen && ready.find((item) => !seen.has(item.review_id));
       if (arrived) setNotice(arrived);
       known.current = new Set(ready.map((item) => item.review_id));
-      setLoaded({ processing: Boolean(next.processing), ready, owner: userId });
+      setLoaded({ processing: next.processing, ready, owner: userId });
     } catch {
       // Suggestions are optional, so a failed check leaves the page as it is.
     }
@@ -80,12 +80,12 @@ export function SuggestionsProvider({ children }: { children: ReactNode }) {
   }, [userId]);
 
   useEffect(() => {
-    if (user && !studying) refresh();
+    if (user && !studying) void refresh();
   }, [user, studying, pathname, refresh]);
 
   useEffect(() => {
     if (!user || studying) return;
-    const onVisible = () => { if (document.visibilityState === 'visible') refresh(); };
+    const onVisible = () => { if (document.visibilityState === 'visible') void refresh(); };
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [user, studying, refresh]);
@@ -97,7 +97,7 @@ export function SuggestionsProvider({ children }: { children: ReactNode }) {
     const timer = setInterval(() => {
       polls += 1;
       if (polls >= MAX_POLLS) clearInterval(timer);
-      refresh();
+      void refresh();
     }, POLL_MS);
     return () => clearInterval(timer);
   }, [data.processing, user, studying, refresh]);

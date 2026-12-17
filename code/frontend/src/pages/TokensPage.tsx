@@ -1,4 +1,4 @@
-import { useCallback, useId, useState, type FormEvent } from 'react';
+import { useCallback, useId, useState, type SubmitEvent } from 'react';
 import { toFailure } from '../api/client';
 import { createTokensApi, type TokensApi } from '../api/tokens';
 import type { ApiToken, ApiTokenCreated, ConnectedApp } from '../api/types';
@@ -59,13 +59,13 @@ export function TokensView({ api, serverUrl }: { api: TokensApi; serverUrl: stri
   const [confirming, setConfirming] = useState<number | null>(null);
   const { busy, error, setError, run } = useRequest();
 
-  function create(event: FormEvent) {
+  function create(event: SubmitEvent) {
     event.preventDefault();
     if (!name.trim()) {
       setError({ message: 'Give the token a name.' });
       return;
     }
-    run(async () => {
+    void run(async () => {
       const token = await api.createToken(name.trim(), expiry === 'never' ? null : Number(expiry));
       setTokens((items) => [...items, token]);
       setCreated(token);
