@@ -5,13 +5,6 @@ B4, plus the edges of contract C4.
     POST /api/generations/<id>/reject  {"indexes": [...]}  -> 200 Generation
 """
 
-# AI Utilization: 90%
-# AI Tools Used: Claude
-# AI-Assisted Activities:
-#   - Unit test creation
-# Human role: ran the suite locally and in Docker, and checked each test,
-# by Osasenaga Von Okunbor.
-
 import pytest
 
 from app.models import AiGeneration, Card

@@ -9,14 +9,6 @@
 
 /* --- 0b: page --------------------------------------------------------------- */
 
-/*
- * AI Utilization: ~100% of this section
- * AI Tools Used: Claude Code (Claude Opus 5.5)
- * AI-Assisted Activities:
- *   CSS layout on the style guide's tokens
- * Human role: plan approval, code review, and hands-on testing by Miles Cameron.
- */
-
 /* A form, and then one suggestion per row, read better in a narrower column than the
    deck pages use. */
 .generate .generate-page {
@@ -38,14 +30,6 @@
 }
 
 /* --- F1: form --------------------------------------------------------------- */
-
-/*
- * AI Utilization: ~100% of this section
- * AI Tools Used: Claude Code (Claude Opus 5.5)
- * AI-Assisted Activities:
- *   CSS layout on the style guide's tokens
- * Human role: plan approval, code review, and hands-on testing by Miles Cameron.
- */
 
 .generate-modes {
   min-width: 0;
@@ -188,15 +172,6 @@
 
 
 /* --- F2: review list -------------------------------------------------------- */
-
-/*
- * F2: the review list.
- * AI Utilization: ~100% of this section
- * AI Tools Used: Claude Code (Claude Opus 5.5)
- * AI-Assisted Activities:
- *   UI styling
- * Human role: plan review, code review, and CI verification by Duc Anh Nguyen.
- */
 
 .candidate-review h2 {
   margin: 0 0 var(--space-2);

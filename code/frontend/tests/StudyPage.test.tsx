@@ -4,12 +4,6 @@
 // StudyView takes a fake `api` and a fixed clock (rule 12), so nothing here mocks fetch.
 // The tests only rely on what "The study components" table promises about StudyCard,
 // RatingButtons and SessionSummary, so they pass with the 0b stubs and with F2 and F3.
-//
-// AI Utilization: ~100% of this file's code
-// AI Tools Used: Claude Code (Claude Opus 5.5)
-// AI-Assisted Activities:
-//   Unit test creation
-// Human role: acceptance examples, direction, and review by Duc Anh Nguyen.
 
 import { expect, test, vi, type Mock } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -283,14 +277,8 @@ test('Study more on the summary fetches again and starts a new session', async (
   expect(screen.getByRole('button', { name: 'Show answer' })).toBeTruthy();
 });
 
-// F6 (Iteration 3): typed mode on the study page. One test per acceptance example,
+// Typed mode on the study page. One test per acceptance example,
 // with the same fake `api` and fixed clock as above.
-//
-// AI Utilization: ~100% of the tests below
-// AI Tools Used: Devin (Cognition AI)
-// AI-Assisted Activities:
-//   Unit test creation
-// Human role: acceptance examples, direction, and review by Nurzat Mukhamedali.
 
 const mode = (name: string) => screen.getByRole<HTMLInputElement>('radio', { name });
 const answerBox = () => screen.getByLabelText<HTMLInputElement>('Your answer');

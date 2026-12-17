@@ -12,13 +12,6 @@ AI_WRITER_PROVIDER=gemini it spends one of the free tier's requests for the day.
     docker compose exec backend flask ai-smoke
 """
 
-# AI Utilization: ~100% of this file's code
-# AI Tools Used: Claude Code (Claude Opus 5.5)
-# AI-Assisted Activities:
-#   CLI command development
-#   Documentation
-# Human role: plan approval, code review, and hands-on testing by Miles Cameron.
-
 import time
 
 import click

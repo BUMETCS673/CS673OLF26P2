@@ -4,12 +4,6 @@
 // children are replaced with stand-ins that record the props they're given, so these
 // tests cover GenerateView's wiring and nothing of F1's or F2's markup (decision A17).
 // Only the route tests at the end render the real App, with fetch mocked.
-//
-// AI Utilization: ~100% of this file's code
-// AI Tools Used: Claude Code (Claude Opus 5.5)
-// AI-Assisted Activities:
-//   Unit test creation
-// Human role: plan approval, code review, and hands-on testing by Miles Cameron.
 
 import { afterEach, expect, test, vi, type Mock } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';

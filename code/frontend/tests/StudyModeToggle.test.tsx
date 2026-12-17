@@ -1,13 +1,7 @@
 // @vitest-environment jsdom
 //
-// F5 (Iteration 3): the Flashcard / Typed answer toggle. One test per StudyModeToggle row of
+// The Flashcard / Typed answer toggle. One test per StudyModeToggle row of
 // F5's acceptance table, plus what tests can rely on.
-//
-// AI Utilization: ~100% of this file's code
-// AI Tools Used: Devin (Cognition AI)
-// AI-Assisted Activities:
-//   Unit test creation
-// Human role: acceptance examples, direction, and review by Nurzat Mukhamedali.
 
 import { expect, test, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';

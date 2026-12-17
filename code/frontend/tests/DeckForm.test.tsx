@@ -1,12 +1,6 @@
 // @vitest-environment jsdom
 //
-// The form for creating and editing a deck (WS4, Iteration 1).
-//
-// AI Utilization: ~100% of this file's code
-// AI Tools Used: Claude Code (Claude Opus 5.5)
-// AI-Assisted Activities:
-//   Unit test creation
-// Human role: direction and review by Duc Anh Nguyen.
+// The form for creating and editing a deck.
 
 import { expect, test, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';

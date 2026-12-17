@@ -1,11 +1,5 @@
 // F4: describeSchedule() and describeDueCounts(). One test per row of their
 // tables.
-//
-// AI Utilization: ~100% of this file's code
-// AI Tools Used: Devin (Cognition AI)
-// AI-Assisted Activities:
-//   Unit test creation
-// Human role: acceptance examples, direction, and review by Nurzat Mukhamedali.
 
 import { expect, test } from 'vitest';
 import type { Card, DueCounts } from '../src/api/types';

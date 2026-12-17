@@ -224,12 +224,6 @@ jobs:
       # flag. Its version has to match vitest's exactly; bump both together.
       #
       # The 90% threshold lives in test.coverage in code/frontend/vite.config.js.
-      #
-      # AI Utilization: ~100% of this step
-      # AI Tools Used: Claude Code (Claude Opus 5.5)
-      # AI-Assisted Activities:
-      #   CI configuration
-      # Human role: direction and review by Duc Anh Nguyen.
       - name: Unit tests with coverage
         run: npm test -- --coverage.enabled
 

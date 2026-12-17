@@ -9,14 +9,6 @@
 
 /* --- F1: page --------------------------------------------------------------- */
 
-/*
- * AI Utilization: ~100% of this section
- * AI Tools Used: Claude Code (Claude Opus 5.5)
- * AI-Assisted Activities:
- *   CSS layout on the style guide's tokens
- * Human role: direction and review by Duc Anh Nguyen.
- */
-
 /* One card at a time reads better in a narrower column than the deck pages use. */
 .study .study-session {
   max-width: 720px;
@@ -81,14 +73,6 @@
 }
 
 /* --- F2: card and buttons --------------------------------------------------- */
-
-/*
- * AI Utilization: ~100% of this section
- * AI Tools Used: Claude Code (Claude Opus 5.5)
- * AI-Assisted Activities:
- *   CSS layout on the style guide's tokens
- * Human role: plan approval, code review, and hands-on testing by Miles Cameron.
- */
 
 /* The card is a .panel; this is its layout. */
 .study-card {
@@ -205,14 +189,6 @@
 
 /* --- F3: summary ------------------------------------------------------------ */
 
-/*
- * AI Utilization: ~100% of this section
- * AI Tools Used: Claude Code (Claude Opus 5.5)
- * AI-Assisted Activities:
- *   CSS layout on the style guide's tokens
- * Human role: direction and review by Duc Anh Nguyen.
- */
-
 /* The summary is a .panel; this is its layout. */
 .session-summary {
   max-width: 560px;
@@ -287,14 +263,6 @@
 
 /* --- F5 (Iteration 3): suggested rating and mode toggle ----------------------------- */
 
-/*
- * AI Utilization: ~100% of this section
- * AI Tools Used: Devin (Cognition AI)
- * AI-Assisted Activities:
- *   CSS layout on the style guide's tokens
- * Human role: direction and review by Nurzat Mukhamedali.
- */
-
 /* The suggested rating is boxed in the primary color; focus adds the usual gold ring. */
 .rating-button.rating-suggested {
   border: 2px solid var(--color-primary);
@@ -354,14 +322,6 @@
 }
 
 /* --- F6 (Iteration 3): typed mode -------------------------------------------------- */
-
-/*
- * AI Utilization: ~100% of this section
- * AI Tools Used: Devin (Cognition AI)
- * AI-Assisted Activities:
- *   CSS layout on the style guide's tokens
- * Human role: direction and review by Nurzat Mukhamedali.
- */
 
 /* The mode toggle beside the cards-left count. */
 .study-heading-side {

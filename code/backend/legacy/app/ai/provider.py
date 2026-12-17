@@ -9,12 +9,6 @@ change here. Selecting a vendor is a settings change, per role: AI_<ROLE>_PROVID
 and AI_<ROLE>_THINKING.
 """
 
-# AI Utilization: ~100% of this file's code
-# AI Tools Used: Claude Code (Claude Opus 5.5)
-# AI-Assisted Activities:
-#   AI provider interface and stand-in
-# Human role: plan approval, code review, and hands-on testing by Miles Cameron.
-
 import json
 import logging
 import threading

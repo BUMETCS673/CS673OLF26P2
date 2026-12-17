@@ -1,13 +1,7 @@
 // @vitest-environment jsdom
 //
-// One deck and its cards (WS4, Iteration 1). DeckDetailView takes `api` as a prop, so
+// One deck and its cards. DeckDetailView takes `api` as a prop, so
 // these tests pass a fake one instead of mocking fetch (rule 12 in the Iteration 2 plan).
-//
-// AI Utilization: ~100% of this file's code
-// AI Tools Used: Claude Code (Claude Opus 5.5)
-// AI-Assisted Activities:
-//   Unit test creation
-// Human role: direction and review by Duc Anh Nguyen.
 
 import { expect, test, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -141,8 +135,6 @@ test('deleting a card asks first, then removes it', async () => {
 });
 
 // ---- F3 (Iteration 3): the page wrapper routes Generate with AI ---------------------
-// AI Utilization: 90% | AI Tools Used: Claude | AI-Assisted Activities: unit test creation
-// Human role: checked against F3's acceptance examples and opened the PR, by Osasenaga Von Okunbor.
 
 test('on /decks/2, clicking "Generate with AI" goes to /decks/2/generate', async () => {
   vi.resetModules();
