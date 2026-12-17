@@ -8,14 +8,20 @@ import globals from "globals";
 import react from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
+import tseslint from "typescript-eslint";
+
+const TS_FILES = ["**/*.{ts,tsx}"];
 
 export default [
   { ignores: ["dist/**", "node_modules/**"] },
 
   js.configs.recommended,
 
+  // TypeScript's parser and recommended rules, for .ts and .tsx only
+  ...tseslint.configs.recommended.map((config) => ({ ...config, files: TS_FILES })),
+
   {
-    files: ["src/**/*.{js,jsx}"],
+    files: ["src/**/*.{js,jsx,ts,tsx}"],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: "module",
@@ -62,6 +68,18 @@ export default [
 
       // console.error is how the API client surfaces failures; console.log is debris.
       "no-console": ["error", { allow: ["warn", "error"] }],
+    },
+  },
+
+  {
+    // The base rule reports type-only names, so TypeScript files use the typed version
+    files: TS_FILES,
+    rules: {
+      "no-unused-vars": "off",
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
+      ],
     },
   },
 
