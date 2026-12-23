@@ -11,7 +11,7 @@ EMBEDDING_DIMENSIONS = 768  # changing this means a migration and embedding ever
 
 _ENV_FILE = Path(__file__).resolve().parents[3] / ".env"  # code/.env
 
-DEV_TOKEN_HASH_KEY = "dev-only-token-hash-key"  # refused once the site is served over HTTPS
+DEV_TOKEN_HASH_KEY = "dev-only-token-hash-key"  # refused once the site is served over HTTPS  # noqa: S105
 
 _ASYNC_DRIVERS = {
     # Some hosts hand out postgres://, which SQLAlchemy doesn't accept.

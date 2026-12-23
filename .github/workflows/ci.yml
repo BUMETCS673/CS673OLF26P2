@@ -208,6 +208,9 @@ jobs:
       - name: eslint
         run: npx eslint .
 
+      - name: Type check
+        run: npm run typecheck
+
       # No --if-present: #16 landed the `test` script, and the flag would turn a script
       # someone deletes into a silent pass instead of a red build. It runs Vitest.
       #
@@ -221,12 +224,6 @@ jobs:
       # flag. Its version has to match vitest's exactly; bump both together.
       #
       # The 90% threshold lives in test.coverage in code/frontend/vite.config.js.
-      #
-      # AI Utilization: ~100% of this step
-      # AI Tools Used: Claude Code (Claude Opus 5.5)
-      # AI-Assisted Activities:
-      #   CI configuration
-      # Human role: direction and review by Duc Anh Nguyen.
       - name: Unit tests with coverage
         run: npm test -- --coverage.enabled
 
@@ -271,8 +268,9 @@ jobs:
 
       # No lockfile yet, so this resolves the newest versions package.json allows
       - run: npm install
-      - run: npm run lint
+      # typecheck runs wrangler types, which writes the Worker types lint reads
       - run: npm run typecheck
+      - run: npm run lint
       - run: npm test
 
   docker:

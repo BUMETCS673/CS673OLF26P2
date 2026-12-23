@@ -1,12 +1,15 @@
 name: Update npm packages
 
-# Installs the given frontend packages, rebuilds the lockfile and opens a pull request.
+# Installs or removes the given frontend packages, rebuilds the lockfile and opens a pull request.
 on:
   workflow_dispatch:
     inputs:
       packages:
         description: Exact versions to install, such as "vitest@5.0.3 @vitest/coverage-v8@5.0.3"
-        required: true
+        required: false
+      remove:
+        description: Packages to uninstall, such as "eslint-plugin-react"
+        required: false
       dev:
         description: Save them as devDependencies
         type: boolean
@@ -33,7 +36,24 @@ jobs:
       - run: npm install -g npm@11.21.1
 
       # Inputs go through env so they're never pasted into the script.
+      - name: Check the inputs
+        env:
+          PACKAGES: ${{ inputs.packages }}
+          REMOVE: ${{ inputs.remove }}
+        run: |
+          if [ -z "$PACKAGES$REMOVE" ]; then
+            echo "::error::Give packages to install, packages to remove, or both."
+            exit 1
+          fi
+
+      - name: Remove the packages
+        if: inputs.remove != ''
+        env:
+          REMOVE: ${{ inputs.remove }}
+        run: npm uninstall $REMOVE
+
       - name: Install the packages
+        if: inputs.packages != ''
         env:
           PACKAGES: ${{ inputs.packages }}
           SAVE: ${{ inputs.dev && '--save-dev' || '--save-prod' }}
@@ -50,12 +70,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PACKAGES: ${{ inputs.packages }}
+          REMOVE: ${{ inputs.remove }}
           BRANCH: deps/npm-${{ github.run_id }}
         run: |
+          if [ -z "$REMOVE" ]; then
+            TITLE="Bump $PACKAGES in the frontend"
+          elif [ -z "$PACKAGES" ]; then
+            TITLE="Remove $REMOVE from the frontend"
+          else
+            TITLE="Bump $PACKAGES and remove $REMOVE in the frontend"
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$BRANCH"
-          git commit -am "Bump $PACKAGES in the frontend"
+          git commit -am "$TITLE"
           git push origin "$BRANCH"
-          gh pr create --base develop --title "Bump $PACKAGES in the frontend" \
+          gh pr create --base develop --title "$TITLE" \
             --body "Opened by the Update npm packages workflow."

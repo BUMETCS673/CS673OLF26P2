@@ -5,16 +5,6 @@
  * they need a color. Nothing outside the token block names a color or a font.
  */
 
-/*
- * Step 0c rewrote WS3's stylesheet as this design system.
- * AI Utilization: ~100% of this file's code
- * AI Tools Used: Claude Code (Claude Opus 5.5)
- * AI-Assisted Activities:
- *   Design system development (tokens and shared components)
- *   Documentation
- * Human role: plan approval, code review, and hands-on testing by Miles Cameron.
- */
-
 /* --- tokens ----------------------------------------------------------------- */
 
 :root {
@@ -463,15 +453,6 @@ textarea[aria-invalid="true"] {
   background: var(--color-primary-soft);
   color: var(--color-primary);
 }
-
-/*
- * Iteration 3, Step 0b: .badge-ai.
- * AI Utilization: ~100% of that rule
- * AI Tools Used: Claude Code (Claude Opus 5.5)
- * AI-Assisted Activities:
- *   Design system addition
- * Human role: plan approval, code review, and hands-on testing by Miles Cameron.
- */
 
 /* The AI-generated label (components/AiBadge.jsx): a plain pill, with .badge's border
    and muted text. Quiet on purpose, beside the card's state badge. */

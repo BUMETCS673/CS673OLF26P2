@@ -17,30 +17,6 @@ The logic is in `app/services/generation.py`. A request that fails at the provid
 so it doesn't use the learner's cap, but its calls still count toward the model's limit.
 """
 
-# Step 0a: the empty blueprint and the docstring.
-# AI Utilization: ~100% of that code
-# AI Tools Used: Claude Code (Claude Opus 5.5)
-# AI-Assisted Activities:
-#   Blueprint scaffolding
-#   Documentation
-# Human role: plan approval, code review, and hands-on testing by Miles Cameron.
-#
-# B3: the generate route.
-# AI Utilization: ~100% of that code
-# AI Tools Used: Claude Code (Claude Opus 5.5)
-# AI-Assisted Activities:
-#   API endpoint development
-#   Input validation and daily caps
-#   Documentation
-# Human role: plan review, code review, and CI verification by Duc Anh Nguyen.
-#
-# Iteration 3 refactor: the prompt and focus checks moved to app/api/validation.py.
-# AI Utilization: ~100% of that change
-# AI Tools Used: Claude Code (Claude Opus 5.5)
-# AI-Assisted Activities:
-#   Refactoring
-# Human role: plan approval and code review by Duc Anh Nguyen.
-
 from flask import Blueprint, current_app, jsonify
 from flask_login import current_user, login_required
 

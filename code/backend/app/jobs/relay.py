@@ -75,7 +75,7 @@ async def run_relay(
                     # catches what no notice announces like a lease expiring
                     async for _ in listener.notifies(timeout=poll_seconds, stop_after=1):
                         pass  # the notice's content doesn't matter only that it woke us
-        except Exception as error:  # broad on purpose so the relay never stops
+        except Exception as error:  # broad on purpose so the relay never stops  # noqa: BLE001
             # Postgres or Redis is down. Keep trying, since workers are useless until it's back.
             logger.warning("relay outcome=failed type=%s", type(error).__name__)
             await asyncio.sleep(poll_seconds)  # back off so an outage isn't a busy loop

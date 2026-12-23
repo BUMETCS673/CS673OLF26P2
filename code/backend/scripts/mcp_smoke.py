@@ -23,9 +23,9 @@ def request(method, url, body=None, headers=None):
     data = body if isinstance(body, bytes) or body is None else json.dumps(body).encode()
     # Cloudflare blocks urllib's default User-Agent (error 1010)
     headers = {"User-Agent": "cadence-mcp-smoke/1.0", **(headers or {})}
-    req = urllib.request.Request(url, data=data, method=method, headers=headers)
+    req = urllib.request.Request(url, data=data, method=method, headers=headers)  # noqa: S310
     try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
+        with urllib.request.urlopen(req, timeout=60) as resp:  # http(s) only, checked at startup  # noqa: S310
             return resp.status, resp.headers, resp.read().decode()
     except urllib.error.HTTPError as err:
         return err.code, err.headers, err.read().decode()
@@ -117,7 +117,7 @@ def main(base):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) != 2 or not sys.argv[1].startswith(("https://", "http://")):
         sys.exit(__doc__)
     main(sys.argv[1].rstrip("/"))
     print("all passed" if not failures else f"{failures} failed")

@@ -4,12 +4,6 @@ One test per acceptance example under B2, plus the
 failures around them. Every test runs on the stand-in or a patched provider (rule 16).
 """
 
-# AI Utilization: ~100% of this file's code
-# AI Tools Used: Claude Code (Claude Opus 5.5)
-# AI-Assisted Activities:
-#   Unit test creation
-# Human role: plan approval, code review, and hands-on testing by Miles Cameron.
-
 import re
 from unittest.mock import patch
 

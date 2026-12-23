@@ -87,7 +87,8 @@ async def test_a_long_queue_refuses_without_taking_a_turn(limiter, waits):
         await impatient.aacquire()
     assert waits == []
     assert await limiter.aacquire() is True
-    assert len(waits) == 1 and waits[0] <= 0.1  # no turn was added by the refusal
+    assert len(waits) == 1
+    assert waits[0] <= 0.1  # no turn was added by the refusal
 
 
 def _google_error(kind, code):

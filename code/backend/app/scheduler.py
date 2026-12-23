@@ -8,13 +8,6 @@ app.models, and it never reads the clock: `now` is always passed in, UTC-aware.
 `Card.schedule` converts between a database row and a `CardSchedule`.
 """
 
-# AI Utilization: ~100% of this file's code (preview_intervals() is B3's, with its own note)
-# AI Tools Used: Claude Code (Claude Opus 5.5)
-# AI-Assisted Activities:
-#   Scheduling algorithm implementation (Anki's default scheduler)
-#   Documentation
-# Human role: plan approval, code review, and hands-on testing by Miles Cameron.
-
 import math
 import struct
 from dataclasses import dataclass, replace
@@ -94,12 +87,10 @@ def answer_card(card: CardSchedule, rating: Rating, now: datetime) -> CardSchedu
     return _answer_in_steps(card, rating, now)
 
 
-# B3 (Von) -- AI Utilization: 90% | AI Tools Used: Claude |
-# AI-Assisted Activities: scheduler preview function
 def preview_intervals(card: CardSchedule, now: datetime) -> dict[Rating, timedelta]:
     """How long after `now` the card would be due for each rating, if answered at `now`.
 
-    Pure, like `answer_card()`: it only asks the scheduler, and saves nothing (B3).
+    Pure, like `answer_card()`: it only asks the scheduler, and saves nothing.
     """
     return {rating: answer_card(card, rating, now).due_at - now for rating in Rating}
 

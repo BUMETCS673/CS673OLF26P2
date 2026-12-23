@@ -11,24 +11,6 @@ sets `origin = "ai"` (rule 18). Someone else's generation answers 404.
 Step 0a creates the blueprint with no routes, so B4 only ever touches this file.
 """
 
-# Step 0a: the empty blueprint and the docstring.
-# AI Utilization: ~100% of that code
-# AI Tools Used: Claude Code (Claude Opus 5.5)
-# AI-Assisted Activities:
-#   Blueprint scaffolding
-#   Documentation
-# Human role: plan approval, code review, and hands-on testing by Miles Cameron.
-
-#
-# B4: the accept and reject routes.
-# AI Utilization: 90%
-# AI Tools Used: Claude
-# AI-Assisted Activities:
-#   - API endpoint development
-#   - Input validation
-# Human role: ran the tests locally and in Docker, checked them, and
-# opened the PR, by Osasenaga Von Okunbor.
-
 from flask import Blueprint, jsonify
 from flask_login import current_user, login_required
 

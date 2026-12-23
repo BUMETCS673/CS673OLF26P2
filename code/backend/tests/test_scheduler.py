@@ -7,12 +7,6 @@ Story 1's acceptance examples.
 `answer_card()` is pure, so these are plain asserts: no database, no app, no clock.
 """
 
-# AI Utilization: ~100% of this file's code
-# AI Tools Used: Claude Code (Claude Opus 5.5)
-# AI-Assisted Activities:
-#   Unit test creation
-# Human role: plan approval, code review, and hands-on testing by Miles Cameron.
-
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -201,12 +195,12 @@ def test_a_rating_can_be_passed_as_its_string():
 
 
 def test_an_unknown_rating_is_refused():
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="not a valid Rating"):
         answer_card(new_card(), "great", NOW)
 
 
 def test_an_unknown_state_is_refused():
     paused = CardSchedule("paused", None, 0, 2500, 0, 0)
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="not a valid CardState"):
         answer_card(paused, Rating.GOOD, NOW)

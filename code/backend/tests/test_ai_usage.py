@@ -141,7 +141,7 @@ async def test_a_failed_call_still_counts():
     run = RunUsage()
     model = Failing(callbacks=[run.for_role(Role.WRITER, "fake")])
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="no reply"):
         await model.ainvoke("Hello")
 
     assert run.roles[0].calls == 1

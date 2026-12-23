@@ -5,12 +5,6 @@ plus the log line and a few edges of C2.
 patch `app.services.generation.get_provider`.
 """
 
-# AI Utilization: ~100% of this file's code
-# AI Tools Used: Claude Code (Claude Opus 5.5)
-# AI-Assisted Activities:
-#   Unit test creation
-# Human role: plan review, code review, and CI verification by Duc Anh Nguyen.
-
 import logging
 from datetime import timedelta
 

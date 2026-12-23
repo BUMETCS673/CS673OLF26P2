@@ -156,7 +156,7 @@ async def _run_job(
         }
         async with labelled_trace(kind, context.user_id, job_id=job_id, attempt=attempts, **ids):
             result = await handlers[kind](context)
-    except Exception as error:
+    except Exception as error:  # every failure is recorded on the job  # noqa: BLE001
         # Step 5a: on failure retry later if it may pass or fail the job for good
         # The type only: an error's text can include what the learner uploaded.
         logger.warning("job outcome=failed kind=%s type=%s", kind, type(error).__name__)

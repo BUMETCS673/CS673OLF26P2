@@ -250,5 +250,6 @@ async def test_cleanup_drops_expired_tokens_and_clients_never_used(
     assert await clean_oauth(session_factory) == (1, 1)
 
     remaining = set(await session.scalars(select(OAuthClient.client_id)))
-    assert "abandoned" not in remaining and {client_id, "just-registered"} <= remaining
+    assert "abandoned" not in remaining
+    assert {client_id, "just-registered"} <= remaining
     assert await _user_of(expired["access_token"]) is None

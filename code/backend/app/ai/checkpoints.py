@@ -74,7 +74,7 @@ async def discard_threads(database_url: str, thread_ids: Iterable[str]) -> None:
         async with open_checkpointer(database_url) as checkpointer:
             for thread_id in thread_ids:
                 await checkpointer.adelete_thread(thread_id)  # every checkpoint of the thread
-    except Exception as error:  # never fails the caller whose own work is already saved
+    except Exception as error:  # never fails the caller whose own work is already saved  # noqa: BLE001
         logger.warning("checkpoints outcome=discard_failed type=%s", type(error).__name__)
 
 

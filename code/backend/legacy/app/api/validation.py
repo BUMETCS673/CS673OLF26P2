@@ -5,12 +5,6 @@ everywhere: "<field> is required.", "<field> must be text.", "<field> must be at
 characters.". Callers switch on the code and field, never on the wording.
 """
 
-# AI Utilization: ~100% of this file's code
-# AI Tools Used: Claude Code (Claude Opus 5.5)
-# AI-Assisted Activities:
-#   Refactoring
-# Human role: plan approval and code review by Duc Anh Nguyen.
-
 from app.errors import validation_error
 
 
