@@ -78,9 +78,9 @@ def test_a_corrupt_pdf_is_unreadable(loader):
 def test_a_pdf_outline_gives_its_top_level_titles(loader):
     writer = PdfWriter()
     writer.add_blank_page(200, 200)
-    cells = writer.add_outline_item("Cells", 0)
-    writer.add_outline_item("Prophase", 0, parent=cells)
-    writer.add_outline_item("Enzymes", 0)
+    cells = writer.add_outline_item(title="Cells", page_number=0)
+    writer.add_outline_item(title="Prophase", page_number=0, parent=cells)
+    writer.add_outline_item(title="Enzymes", page_number=0)
     output = io.BytesIO()
     writer.write(output)
 
